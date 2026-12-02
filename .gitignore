@@ -1,0 +1,22 @@
+.pio/
+.vscode/
+*.bin
+*.log
+__pycache__/
+
+# Bench builds only: a throwaway signing key (never committed)
+src/Update/BenchKey.local.h
+
+# Bench builds only: the allowlist of real test phone numbers (never committed)
+src/Web/BenchAllow.local.h
+
+# The project's own PlatformIO core (platformio.ini core_dir)
+/.pio-core/
+
+# pioarduino hybrid compile (the framework library build): generated files
+/sdkconfig.defaults
+/sdkconfig.pro
+/CMakeLists.txt
+/dependencies.lock
+/managed_components/
+/.dummy/

@@ -1,0 +1,1155 @@
+openapi: 3.1.0
+info:
+  title: SMS Gateway Pro REST API
+  version: "1"
+  summary: Send and receive SMS through the Gateway Pro (A7682E LTE modem).
+  description: |
+    The REST API of the SMS gateway firmware. Integration
+    guide: docs/api.md. All bodies are JSON (UTF-8). All times are ISO-8601;
+    times of the gateway are UTC ("Z"), the SMSC time stamp of a received
+    message (scts) carries the sender's time zone offset.
+
+    The API is plain HTTP on the device: deploy it in an isolated network
+    (VLAN) or behind a TLS reverse proxy. It is never served to clients of
+    the gateway's WiFi access point (403).
+  license:
+    name: GPL-3.0-or-later
+    identifier: GPL-3.0-or-later
+servers:
+  - url: http://{gateway}/api/v1
+    variables:
+      gateway:
+        default: 192.0.2.10
+security:
+  - bearer: []
+tags:
+  - name: system
+  - name: outgoing
+  - name: inbox
+
+paths:
+  /healthz:
+    get:
+      tags: [system]
+      summary: Liveness probe (no token, no details)
+      description: |
+        200 while the message store is open and has no storage error; 503
+        while it is being rebuilt at boot, did not open, or has a storage
+        error. The modem is not part of it (a gateway with the modem down
+        still accepts and keeps messages) - see /status.
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: ok
+        "503":
+          $ref: "#/components/responses/Unavailable"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /status:
+    get:
+      tags: [system]
+      summary: Gateway, modem, queues, storage, alarms, heap, counters
+      description: Scope read.
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /sms:
+    post:
+      tags: [outgoing]
+      summary: Queue a message
+      description: |
+        Scope send. Answers 202 only after the message is durably stored
+        (its file and its queue record synced). The modem's state plays no
+        part: with the modem down the message is queued and /status shows
+        the modem state.
+
+        Cost protection: the number must start with an allowed prefix
+        (default +420); under +420 only 9-digit numbers starting 2-7
+        (geographic, mobile) pass - 0xx, 1xx, 8xx, 9xx and short or
+        incomplete numbers are refused unless the admin allowed them
+        explicitly (422 number_not_allowed); under any other allowed prefix
+        only the length is checked (no premium protection). Hourly and
+        daily limits (global and per key) count message parts - sent or of
+        unknown outcome, plus the parts still queued (429 limit_exceeded
+        with Retry-After). Without a valid clock the counters do not roll
+        over (429 until the time is valid).
+
+        Idempotency: with an Idempotency-Key the same request repeated
+        within 24 h returns the original answer (202, header
+        Idempotent-Replayed: true) and queues nothing; the same key with
+        another body is refused (422 idempotency_conflict). Keys are scoped
+        per API key.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: 1 to 64 printable ASCII characters (0x21-0x7E).
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SmsRequest"
+      responses:
+        "202":
+          description: Queued (durably stored)
+          headers:
+            Idempotent-Replayed:
+              description: "true when this is the stored answer of an earlier request with the same Idempotency-Key"
+              schema:
+                const: "true"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmsAccepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "422":
+          $ref: "#/components/responses/Unprocessable"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+    get:
+      tags: [outgoing]
+      summary: The sent log (archive of outgoing messages)
+      description: |
+        Scope read. Messages in archive order (when they left the queue:
+        final, or sent and waiting for reports), not in id order. A page
+        scans at most 4 archive segments; has_more and next_cursor are set
+        also when the page holds no message. Continue with next_cursor;
+        with has_more false the cursor points to the end of the log and
+        returns the messages archived later. A later change of a message
+        (e.g. a delivery report) does not list it again - read it with
+        GET /sms/{id}. The page ends early (before limit) when the next
+        message would not fit 8 kB.
+      parameters:
+        - name: cursor
+          in: query
+          description: next_cursor of the previous page (opaque; another gateway's or a changed one is refused - an integrity check, not a secret)
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{20}$"
+        - $ref: "#/components/parameters/limit"
+        - name: ref
+          in: query
+          description: only messages with this ref (exact)
+          schema:
+            type: string
+            maxLength: 64
+        - name: from
+          in: query
+          description: only messages created at or after this time (ISO-8601 time with Z or an offset, or a date = 00:00 UTC)
+          schema:
+            type: string
+        - name: to
+          in: query
+          description: only messages created before this time (as from)
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages, has_more, next_cursor]
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OutMessage"
+                  has_more:
+                    type: boolean
+                  next_cursor:
+                    type: string
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /sms/active:
+    get:
+      tags: [outgoing]
+      summary: Messages in the queue and parts waiting for delivery reports (from RAM)
+      description: Scope read.
+      responses:
+        "200":
+          description: The queue
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [outbox, awaiting_reports, truncated]
+                properties:
+                  outbox:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, status, priority, parts]
+                      properties:
+                        id:
+                          type: integer
+                        status:
+                          $ref: "#/components/schemas/MessageStatus"
+                        priority:
+                          enum: [high, normal]
+                        parts:
+                          type: array
+                          items:
+                            $ref: "#/components/schemas/PartState"
+                  awaiting_reports:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, part, mr, sent_at]
+                      properties:
+                        id:
+                          type: integer
+                        part:
+                          type: integer
+                          description: 1-based
+                        mr:
+                          type: integer
+                        sent_at:
+                          type: [string, "null"]
+                          format: date-time
+                  truncated:
+                    type: boolean
+                    description: not every entry fit 8 kB (GET /sms/{id} has each one)
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /sms/{id}:
+    get:
+      tags: [outgoing]
+      summary: One outgoing message with its parts
+      description: Scope read. From the queue, else from the archive. 404 = never existed or evicted by retention.
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OutMessage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /sms/{id}/cancel:
+    post:
+      tags: [outgoing]
+      summary: Cancel the parts of a message still queued
+      description: |
+        Scope send. Cancels every part still queued; a body is ignored.
+        Nothing sent yet: the message becomes canceled; some parts sent
+        already: partially_sent. 409 while a part is being sent or when no
+        part is queued any more (sent / final); 404 for an unknown id.
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, canceled_parts]
+                properties:
+                  id:
+                    type: integer
+                  status:
+                    enum: [canceled, partially_sent]
+                  canceled_parts:
+                    type: integer
+                    minimum: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /inbox:
+    get:
+      tags: [inbox]
+      summary: Received messages, oldest first, by id
+      description: |
+        Scope read. Ids grow monotonically. Poll with since_id =
+        next_since_id of the previous page; acknowledge processed messages
+        with POST /inbox/ack (unacked=1 lists only those not acknowledged).
+        A page scans at most 4 archive segments and ends early when the
+        next message would not fit 8 kB; has_more tells whether to ask
+        again at once.
+      parameters:
+        - name: since_id
+          in: query
+          description: only messages with a larger id (0 = from the oldest)
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - $ref: "#/components/parameters/limit"
+        - name: unacked
+          in: query
+          description: "1: only messages not acknowledged yet"
+          schema:
+            enum: ["0", "1", "true", "false"]
+      responses:
+        "200":
+          description: A page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [messages, has_more, next_since_id]
+                properties:
+                  messages:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/InMessage"
+                  has_more:
+                    type: boolean
+                  next_since_id:
+                    type: integer
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /inbox/{id}:
+    get:
+      tags: [inbox]
+      summary: One received message
+      description: Scope read. raw=1 returns the stored TPDUs (hex, without the SMSC address) instead of the text.
+      parameters:
+        - $ref: "#/components/parameters/id"
+        - name: raw
+          in: query
+          schema:
+            enum: ["0", "1", "true", "false"]
+      responses:
+        "200":
+          description: The message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InMessage"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+  /inbox/ack:
+    post:
+      tags: [inbox]
+      summary: Acknowledge received messages
+      description: Scope read. Ids no longer stored (evicted) or never assigned are ignored. Idempotent.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: integer
+                    minimum: 1
+                    maximum: 4294967295
+      responses:
+        "200":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [acked]
+                properties:
+                  acked:
+                    type: integer
+                    description: messages that were not acknowledged before
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "415":
+          $ref: "#/components/responses/UnsupportedMediaType"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "503":
+          $ref: "#/components/responses/Unavailable"
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: |
+        "sgw_" + 32 lowercase hex digits (128 random bits), created on the
+        gateway's API page (admin login) and shown once. Scopes: send,
+        read, admin (admin implies both). Requests without a valid token go
+        through a global throttle (401, then 429 + Retry-After); a valid
+        token is never refused by it.
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 4294967295
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+
+  headers:
+    Retry-After:
+      description: seconds
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: "invalid_json, invalid_request, invalid_parameter, invalid_cursor, invalid_idempotency_key"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: "unauthorized: no / an unknown / a revoked token"
+      headers:
+        WWW-Authenticate:
+          description: 'Bearer realm="sms-gateway"'
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Forbidden:
+      description: "forbidden: the key lacks the scope, or the client is on the gateway's access point"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: "not_found"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: "conflict: a part is being sent, or no part is queued any more"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    PayloadTooLarge:
+      description: "payload_too_large: the body is larger than 4096 bytes (answered before the body is read)"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UnsupportedMediaType:
+      description: "unsupported_media_type: a body without Content-Type: application/json"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unprocessable:
+      description: "invalid_number, number_not_allowed, invalid_text, text_too_long, not_gsm7, idempotency_conflict"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    TooManyRequests:
+      description: "rate_limited (failed tokens), limit_exceeded (sending limits)"
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unavailable:
+      description: |
+        busy (job pool full, Retry-After 1), timeout (the job did not start
+        within 5 s - nothing was written), queue_full (150 messages queued),
+        storage_error, low_memory, not_ready (store rebuilding at boot),
+        maintenance (firmware upload running)
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/Retry-After"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - invalid_json
+                - invalid_request
+                - invalid_parameter
+                - invalid_cursor
+                - invalid_idempotency_key
+                - unauthorized
+                - forbidden
+                - not_found
+                - method_not_allowed
+                - conflict
+                - payload_too_large
+                - unsupported_media_type
+                - invalid_number
+                - number_not_allowed
+                - invalid_text
+                - text_too_long
+                - not_gsm7
+                - idempotency_conflict
+                - rate_limited
+                - limit_exceeded
+                - queue_full
+                - storage_error
+                - low_memory
+                - not_ready
+                - maintenance
+                - busy
+                - timeout
+            message:
+              type: string
+              description: for people; may change between versions
+
+    SmsRequest:
+      type: object
+      additionalProperties: false
+      required: [to, text]
+      description: Unknown fields and a field given twice are refused (400).
+      properties:
+        to:
+          type: string
+          description: International number, "+" or "00" and 8 to 15 digits; spaces, "-", ".", "(", ")" are removed
+          examples: ["+420700000001"]
+        text:
+          type: string
+          minLength: 1
+          description: UTF-8. At most 10 parts (1530 GSM-7 septets, an extension character counts 2; 670 UCS-2 units)
+        encoding:
+          enum: [auto, gsm7, ucs2]
+          default: auto
+        report:
+          type: boolean
+          default: false
+          description: ask the network for delivery reports
+        validity:
+          type: integer
+          minimum: 60
+          maximum: 259200
+          default: 86400
+          description: seconds; the network's validity period (rounded up to the next step of the SMS format)
+        ttl:
+          type: integer
+          minimum: 60
+          maximum: 259200
+          default: 3600
+          description: seconds; parts not sent by then expire on the gateway
+        priority:
+          enum: [high, normal]
+          default: normal
+        ref:
+          type: string
+          maxLength: 64
+          description: the client's own reference (bytes of UTF-8, no control characters)
+
+    SmsAccepted:
+      type: object
+      required: [id, status, parts, encoding]
+      properties:
+        id:
+          type: integer
+        status:
+          const: queued
+        parts:
+          type: integer
+          minimum: 1
+          maximum: 10
+        encoding:
+          enum: [gsm7, ucs2]
+
+    MessageStatus:
+      enum: [queued, sending, sent, delivered, undelivered, partially_sent, failed, expired, unknown, canceled]
+      description: see the status table in docs/api.md
+
+    PartState:
+      enum: [queued, sending, sent, failed, expired, unknown, skipped, canceled]
+
+    OutMessage:
+      type: object
+      required: [id, to, status, final, created_at, time_valid, encoding, report, priority, ref, key_id, error_code, parts]
+      properties:
+        id:
+          type: integer
+        to:
+          type: string
+        status:
+          $ref: "#/components/schemas/MessageStatus"
+        final:
+          type: boolean
+        created_at:
+          type: [string, "null"]
+          format: date-time
+          description: null when the gateway had no valid clock then
+        time_valid:
+          type: boolean
+        archived_at:
+          type: [string, "null"]
+          format: date-time
+          description: only once archived
+        encoding:
+          enum: [gsm7, ucs2]
+        report:
+          type: boolean
+        priority:
+          enum: [high, normal]
+        ref:
+          type: string
+        key_id:
+          type: [integer, "null"]
+          description: the API key slot (0-3) that queued it; null = queued by the gateway itself or from the admin interface's Send test SMS page (ref "web")
+        error_code:
+          description: the last +CMS / +CME error of a part (null = none, "storage" = the stored message was lost)
+          oneOf:
+            - type: integer
+            - const: storage
+            - type: "null"
+        parts:
+          type: array
+          items:
+            type: object
+            required: [state, attempts, mr, sent_at, report, error_code]
+            properties:
+              state:
+                $ref: "#/components/schemas/PartState"
+              attempts:
+                type: integer
+                description: attempts that ended with a recorded result (a part cut by a restart during its send keeps the count it had)
+              mr:
+                type: [integer, "null"]
+                description: the message reference the modem gave the sent part
+              sent_at:
+                type: [string, "null"]
+                format: date-time
+              report:
+                enum: [none, awaiting, delivered, pending, failed, dropped]
+              report_status:
+                type: integer
+                description: TP-Status of the report (0-127), when there is one
+              error_code:
+                description: the error of this part (the failed / unknown / expired part, or a queued one in retry backoff)
+                oneOf:
+                  - type: integer
+                  - const: storage
+                  - type: "null"
+        text:
+          type: [string, "null"]
+          description: decoded from the stored parts (null if they cannot be read)
+
+    InMessage:
+      type: object
+      required: [id, from, received_at, time_valid, scts, encoding, parts, complete, acked]
+      properties:
+        id:
+          type: integer
+        from:
+          type: [string, "null"]
+          description: international numbers with "+", national as sent, alphanumeric senders as text
+        received_at:
+          type: [string, "null"]
+          format: date-time
+        time_valid:
+          type: boolean
+          description: false when the gateway had neither NTP nor network time
+        scts:
+          type: [string, "null"]
+          description: the SMSC time stamp with the sender's offset (e.g. 2026-11-24T13:05:00+01:00)
+        encoding:
+          enum: [gsm7, ucs2, binary, unknown]
+        parts:
+          type: integer
+        complete:
+          type: boolean
+          description: false = not every part arrived within 1 h (the parts that did are joined)
+        total:
+          type: integer
+          description: the parts the sender announced (multi-part messages)
+        acked:
+          type: boolean
+        text:
+          type: [string, "null"]
+          description: absent with raw=1 and for binary messages
+        data:
+          type: string
+          description: hex user data of a binary (8-bit) message
+        tpdu:
+          type: array
+          description: only with raw=1 (hex, without the SMSC address)
+          items:
+            type: string
+
+    Status:
+      type: object
+      required: [fw, api_version, instance_id, time, time_valid, uptime_s, modem, queues, storage, alarms, webhook, smtp, heap, counters]
+      properties:
+        fw:
+          type: string
+        api_version:
+          const: "1"
+        instance_id:
+          type: string
+          description: 16 hex digits; new after the storage is formatted / reset (ids start again)
+        time:
+          type: [string, "null"]
+          format: date-time
+        time_valid:
+          type: boolean
+        uptime_s:
+          type: integer
+        modem:
+          type: object
+          properties:
+            state:
+              type: string
+            can_send:
+              type: boolean
+            sim:
+              type: string
+            operator:
+              type: string
+            registration:
+              type: [string, "null"]
+            signal:
+              type: [object, "null"]
+              properties:
+                csq:
+                  type: integer
+                dbm:
+                  type: integer
+        queues:
+          type: object
+          properties:
+            outbox:
+              type: integer
+            outbox_capacity:
+              type: integer
+            queued_parts:
+              type: integer
+            awaiting_reports:
+              type: integer
+            reassembly:
+              type: integer
+            sending_held:
+              type: boolean
+              description: bench builds only can hold the sending
+        storage:
+          type: object
+          properties:
+            ready:
+              type: boolean
+            in:
+              $ref: "#/components/schemas/StreamUse"
+            out:
+              $ref: "#/components/schemas/StreamUse"
+            unacked_evicted:
+              type: integer
+              description: received messages removed by retention / quota before they were acknowledged
+            modem_storage:
+              type: [object, "null"]
+              properties:
+                used:
+                  type: integer
+                total:
+                  type: integer
+        alarms:
+          type: array
+          items:
+            enum:
+              - storage.not_ready
+              - storage.error
+              - storage.corrupt
+              - storage.state_lost
+              - storage.missing_message
+              - inbox.evicted
+              - storage.modem_full
+              - queue.full
+              - modem.down
+              - modem.no_smsc
+              - maintenance
+              - notify.tls_insecure
+        webhook:
+          $ref: "#/components/schemas/NotifyChannel"
+        smtp:
+          $ref: "#/components/schemas/NotifyChannel"
+        heap:
+          type: object
+          properties:
+            free:
+              type: integer
+            largest:
+              type: integer
+            min:
+              type: integer
+        counters:
+          type: object
+          properties:
+            requests:
+              type: integer
+            responses_2xx:
+              type: integer
+            responses_4xx:
+              type: integer
+            responses_5xx:
+              type: integer
+            unauthorized:
+              type: integer
+            throttled:
+              type: integer
+            limited:
+              type: integer
+            accepted:
+              type: integer
+            replays:
+              type: integer
+            parts_sent_hour:
+              type: integer
+            parts_sent_day:
+              type: integer
+            unavailable:
+              type: object
+              properties:
+                busy:
+                  type: integer
+                timeout:
+                  type: integer
+                low_memory:
+                  type: integer
+                not_ready:
+                  type: integer
+                queue_full:
+                  type: integer
+                storage_error:
+                  type: integer
+                maintenance:
+                  type: integer
+
+    StreamUse:
+      type: object
+      properties:
+        segments:
+          type: integer
+        blocks:
+          type: integer
+        quota_blocks:
+          type: integer
+        next_id:
+          type: integer
+
+    NotifyChannel:
+      type: object
+      description: A notification channel (the webhook, the e-mail) - since boot unless noted
+      required: [enabled, state, backlog, delivered, failed, given_up, dropped, last_status, last_error, last_success, retry_in_s, transport, tls_verify]
+      properties:
+        enabled:
+          type: boolean
+        state:
+          type: string
+          description: idle, sending, "retrying in N s", no network, waiting for the store, disabled, invalid URL, "hourly limit (N s left)"
+        backlog:
+          type: integer
+          description: events this channel has not delivered yet
+        delivered:
+          type: integer
+          description: events delivered
+        failed:
+          type: integer
+          description: attempts that failed (retried)
+        given_up:
+          type: integer
+          description: events given up (24 h of failures; an SMTP 5xx)
+        dropped:
+          type: integer
+          description: events dropped because the queue (256) was full - persisted
+        skipped:
+          type: integer
+          description: e-mail only - events over the hourly limit
+        last_status:
+          type: [integer, "null"]
+          description: the last HTTP status / SMTP reply code
+        last_error:
+          type: [string, "null"]
+        last_success:
+          type: [string, "null"]
+          format: date-time
+        retry_in_s:
+          type: integer
+        transport:
+          type: string
+          enum: [http, https, plain, starttls, smtps]
+          description: the webhook's scheme / the e-mail's security
+        tls_verify:
+          type: [string, "null"]
+          enum: [bundle, ca, pin, insecure, null]
+          description: the TLS verification when the transport uses TLS, else null; "insecure" also raises the alarm notify.tls_insecure
+
+    WebhookBatch:
+      type: object
+      description: |
+        The body of a webhook request (at most 20 events, 4 kB). Headers:
+        X-Timestamp (epoch seconds; "0" without a valid clock, then also
+        X-Time-Valid: false) and X-Signature = lower-case hex
+        HMAC-SHA256(secret, X-Timestamp + "." + body).
+      required: [gateway, sent_at, time_valid, events]
+      properties:
+        gateway:
+          type: object
+          required: [instance_id, firmware]
+          properties:
+            instance_id:
+              type: string
+              description: 16 hex digits (deduplicate by instance_id + event_id)
+            firmware:
+              type: string
+        sent_at:
+          type: [string, "null"]
+          format: date-time
+        time_valid:
+          type: boolean
+        events:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/WebhookEvent"
+
+    WebhookEvent:
+      type: object
+      required: [event_id, type, occurred_at, data]
+      properties:
+        event_id:
+          type: integer
+          description: monotonic, never reused; 0 for heartbeat / test (not queued, not retried)
+        type:
+          enum: [sms.received, sms.status, modem.down, modem.up, sim.error, storage.full, storage.modem_full, queue.full, heartbeat, test]
+        occurred_at:
+          type: [string, "null"]
+          format: date-time
+          description: when it happened (null without a valid clock)
+        data:
+          description: |
+            Rendered when the request is sent (the state at that moment).
+            sms.received - InMessage (text cut with "truncated": true when
+            the event alone exceeds 4 kB); sms.status - OutMessage without
+            the text; a message no longer stored - Evicted; system events -
+            SystemData; heartbeat / test - LocalData.
+          oneOf:
+            - $ref: "#/components/schemas/InMessage"
+            - $ref: "#/components/schemas/OutMessage"
+            - $ref: "#/components/schemas/Evicted"
+            - $ref: "#/components/schemas/SystemData"
+            - $ref: "#/components/schemas/LocalData"
+
+    Evicted:
+      type: object
+      required: [id, evicted]
+      properties:
+        id:
+          type: integer
+        evicted:
+          const: true
+
+    SystemData:
+      type: object
+      properties:
+        modem:
+          $ref: "#/components/schemas/ModemShort"
+        reason:
+          enum: [partition, write_error]
+        partition_used_pct:
+          type: integer
+        storage_error:
+          type: boolean
+        modem_storage:
+          type: [object, "null"]
+          properties:
+            used:
+              type: integer
+            total:
+              type: integer
+        outbox:
+          type: integer
+        capacity:
+          type: integer
+
+    LocalData:
+      type: object
+      properties:
+        uptime_s:
+          type: integer
+        backlog:
+          type: integer
+        modem:
+          $ref: "#/components/schemas/ModemShort"
+
+    ModemShort:
+      type: object
+      properties:
+        state:
+          type: string
+        can_send:
+          type: boolean
+        sim:
+          type: string
+        operator:
+          type: string
+
+webhooks:
+  notification:
+    post:
+      summary: Events from the gateway (one URL, set on the Notifications page)
+      description: |
+        Plain HTTP in this version (an https:// URL is refused: run the
+        receiver in the isolated network or behind a reverse proxy).
+        At-least-once: any 2xx is delivered, anything else is retried with
+        backoff (at most 15 min apart) and given up after 24 h; deduplicate
+        by event_id. Redirects are not followed. The webhook never
+        acknowledges the inbox.
+      parameters:
+        - name: X-Timestamp
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-Signature
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: "^[0-9a-f]{64}$"
+        - name: X-Time-Valid
+          in: header
+          required: false
+          schema:
+            const: "false"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookBatch"
+      responses:
+        "200":
+          description: Any 2xx = delivered
+        default:
+          description: Anything else = not delivered (retried)

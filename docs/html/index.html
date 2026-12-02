@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="SMS brána pro desku Gateway Pro - dokumentace / SMS gateway for the Gateway Pro board - documentation">
+<title>SMS brána Gateway Pro - dokumentace</title>
+<script>
+(function () {
+  var l = null;
+  try { l = localStorage.getItem("sgw-doc-lang"); } catch (e) {}
+  if (l === "en" || l === "cs") { document.documentElement.setAttribute("lang", l); }
+})();
+</script>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-alt: #f5f7fa;
+  --fg: #1c2430;
+  --fg-muted: #5a6575;
+  --border: #d9dee6;
+  --accent: #0b5cad;
+  --accent-fg: #ffffff;
+  --code-bg: #f0f2f5;
+  --warn-bg: #fff6e0;
+  --warn-border: #e0a400;
+  --note-bg: #eaf2fb;
+  --note-border: #0b5cad;
+  --err-bg: #fdecec;
+  --err-border: #c62828;
+  --header-h: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161c;
+    --bg-alt: #1a2028;
+    --fg: #e3e7ed;
+    --fg-muted: #9aa5b4;
+    --border: #2e3744;
+    --accent: #6aa9ec;
+    --accent-fg: #0d1117;
+    --code-bg: #1f2630;
+    --warn-bg: #2d2510;
+    --warn-border: #c99400;
+    --note-bg: #142334;
+    --note-border: #6aa9ec;
+    --err-bg: #331a1a;
+    --err-border: #e57373;
+  }
+}
+html[lang="cs"] [data-lang="en"],
+html[lang="en"] [data-lang="cs"] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--header-h) + 12px); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+header.top {
+  position: sticky; top: 0; z-index: 10;
+  height: var(--header-h);
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 0 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+header.top .brand { font-weight: 600; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header.top .brand small { color: var(--fg-muted); font-weight: 400; margin-left: 8px; }
+.langs { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; flex: none; }
+.langs button {
+  font: inherit; font-size: .9rem; font-weight: 600;
+  padding: 4px 14px; border: 0; cursor: pointer;
+  background: transparent; color: var(--fg);
+}
+.langs button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+nav.toc {
+  position: sticky; top: var(--header-h);
+  align-self: start;
+  max-height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  padding: 24px 16px 24px 24px;
+  border-right: 1px solid var(--border);
+  font-size: .92rem;
+}
+nav.toc .toc-title { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--fg-muted); margin: 0 0 8px; }
+nav.toc ol { margin: 0; padding-left: 1.4em; }
+nav.toc li { margin: 3px 0; }
+nav.toc li.qs { list-style: none; margin-left: -1.4em; font-weight: 600; }
+ol.steps > li { margin: 10px 0; }
+nav.toc a { color: var(--fg); text-decoration: none; }
+nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+main { padding: 24px 40px 64px; min-width: 0; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 8px 0 4px; }
+.lead { color: var(--fg-muted); margin: 0 0 24px; }
+section.doc { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 32px; }
+h2 { font-size: 1.45rem; margin: 16px 0 12px; }
+h3 { font-size: 1.12rem; margin: 24px 0 8px; }
+h4 { font-size: 1rem; margin: 18px 0 6px; }
+p, ul, ol { margin: 8px 0; }
+li { margin: 3px 0; }
+a { color: var(--accent); }
+code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: .88em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre {
+  background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px;
+  padding: 12px 14px; overflow-x: auto; line-height: 1.45;
+}
+pre code { background: none; padding: 0; }
+kbd { border: 1px solid var(--border); border-radius: 4px; padding: 0 5px; background: var(--bg-alt); }
+.tbl { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--bg-alt); font-weight: 600; }
+.box { border-left: 4px solid var(--note-border); background: var(--note-bg); padding: 10px 14px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+.box.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.box.err { border-color: var(--err-border); background: var(--err-bg); }
+.box > :first-child { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+dl.set { margin: 8px 0; }
+dl.set dt { font-weight: 600; margin-top: 10px; }
+dl.set dd { margin: 2px 0 0 18px; }
+.muted { color: var(--fg-muted); }
+footer.doc-foot { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--border); color: var(--fg-muted); font-size: .88rem; }
+@media (max-width: 900px) {
+  .layout { display: block; }
+  nav.toc { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  main { padding: 16px 16px 48px; }
+  header.top { padding: 0 16px; }
+  header.top .brand small { display: none; }
+}
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff; --bg-alt: #f2f2f2; --fg: #000; --fg-muted: #444; --border: #bbb; --code-bg: #f4f4f4;
+    --accent: #000; --accent-fg: #fff;
+    --warn-bg: #fff6e0; --warn-border: #e0a400; --note-bg: #eaf2fb; --note-border: #0b5cad;
+    --err-bg: #fdecec; --err-border: #c62828;
+  }
+  header.top, nav.toc { display: none !important; }
+  .layout { display: block; max-width: none; }
+  main { padding: 0; }
+  body { font-size: 10.5pt; }
+  section.doc { break-before: page; border-top: 0; margin-top: 0; }
+  section.doc:first-of-type { break-before: auto; }
+  pre, .box { break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tbl { overflow: visible; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span data-lang="cs" lang="cs">SMS brána Gateway Pro</span><span data-lang="en" lang="en">SMS Gateway Pro</span>
+    <small>firmware 1.0.0</small>
+  </div>
+  <div class="langs" role="group" aria-label="Jazyk / Language">
+    <button type="button" data-set-lang="cs" aria-pressed="true">CZ</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Obsah / Contents">
+  <p class="toc-title"><span data-lang="cs" lang="cs">Obsah</span><span data-lang="en" lang="en">Contents</span></p>
+  <ol>
+    <li class="qs"><a href="#quickstart"><span data-lang="cs" lang="cs">Rychlý start</span><span data-lang="en" lang="en">Quick start</span></a></li>
+    <li value="1"><a href="#overview"><span data-lang="cs" lang="cs">Přehled</span><span data-lang="en" lang="en">Overview</span></a></li>
+    <li><a href="#install"><span data-lang="cs" lang="cs">Instalace a první spuštění</span><span data-lang="en" lang="en">Installation and first start</span></a></li>
+    <li><a href="#webui"><span data-lang="cs" lang="cs">Webové rozhraní správce</span><span data-lang="en" lang="en">Admin web interface</span></a></li>
+    <li><a href="#messages"><span data-lang="cs" lang="cs">Zprávy</span><span data-lang="en" lang="en">Messages</span></a></li>
+    <li><a href="#api"><span data-lang="cs" lang="cs">REST API</span><span data-lang="en" lang="en">REST API</span></a></li>
+    <li><a href="#notify"><span data-lang="cs" lang="cs">Webhook a e-mailová upozornění</span><span data-lang="en" lang="en">Webhook and e-mail notifications</span></a></li>
+    <li><a href="#firmware"><span data-lang="cs" lang="cs">Aktualizace firmwaru</span><span data-lang="en" lang="en">Firmware updates</span></a></li>
+    <li><a href="#reliability"><span data-lang="cs" lang="cs">Spolehlivost</span><span data-lang="en" lang="en">Reliability</span></a></li>
+    <li><a href="#diagnostics"><span data-lang="cs" lang="cs">Diagnostika a řešení problémů</span><span data-lang="en" lang="en">Diagnostics and troubleshooting</span></a></li>
+    <li><a href="#security"><span data-lang="cs" lang="cs">Bezpečnost</span><span data-lang="en" lang="en">Security notes</span></a></li>
+    <li><a href="#specs"><span data-lang="cs" lang="cs">Parametry a limity</span><span data-lang="en" lang="en">Specifications and limits</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<div data-lang="cs" lang="cs">
+  <h1>SMS brána pro desku Gateway Pro</h1>
+  <p class="lead">Dokumentace firmwaru verze 1.0.0 pro správce brány a vývojáře integrací (REST API, webhook).</p>
+</div>
+<div data-lang="en" lang="en">
+  <h1>SMS gateway for the Gateway Pro board</h1>
+  <p class="lead">Documentation of firmware version 1.0.0 for the administrator of the gateway and for integration developers (REST API, webhook).</p>
+</div>
+
+<!-- ============================================================ quick start -->
+<section class="doc" id="quickstart">
+<div data-lang="cs" lang="cs">
+  <h2>Rychlý start</h2>
+  <ol class="steps">
+    <li><b>Zapojení.</b> Vložte SIM se službou SMS, připojte ethernetový kabel a napájení (PoE nebo USB).</li>
+    <li><b>Adresa brány.</b> Brána dostane adresu z DHCP – najdete ji v seznamu klientů routeru. Nové zařízení bez linku Ethernetu spustí asi po 10 s otevřenou WiFi <code>SMS-GW-XXXXXX</code>; připojte se k ní a otevřete <code>http://10.217.88.1/</code>.</li>
+    <li><b>Heslo.</b> Otevřete <code>http://&lt;adresa brány&gt;/</code> a přihlaste se prázdným heslem. Na prázdné desce nejdřív naformátujte úložiště (formulář nahoře), pak nastavte heslo správce (8–64 znaků).</li>
+    <li><b>Kontrola.</b> Zhruba minutu po startu (modem se zapne asi po 20 s a pak se registruje) ověřte na stránce Status, že modem je připravený, SIM je v pořádku, je registrovaný v síti a má signál.</li>
+    <li><b>API klíč.</b> Na stránce API keys vytvořte klíč (oprávnění <code>send</code> a <code>read</code> jsou předvolená) a zkopírujte token – zobrazí se jen jednou.</li>
+    <li><b>První SMS.</b>
+<pre><code>curl -si http://192.0.2.10/api/v1/sms \
+  -H "Authorization: Bearer sgw_0123456789abcdef0123456789abcdef" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"+420600000001","text":"Test brany"}'
+
+HTTP/1.1 202 Accepted
+{"id":1,"status":"queued","parts":1,"encoding":"gsm7"}</code></pre>
+    Odpověď 202 znamená, že zpráva je uložená ve frontě.</li>
+    <li><b>Ověření.</b> Stav zprávy uvidíte na stránce Messages → Sent and queued, nebo přes API: <code>curl -s http://192.0.2.10/api/v1/sms/1 -H "Authorization: Bearer sgw_…"</code> (pole <code>status</code>).</li>
+  </ol>
+  <p>Dále: upozornění webhookem a e-mailem (<a href="#notify">kapitola 6</a>), ochrana nákladů (<a href="#webui">kapitola 3</a>).</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>Quick start</h2>
+  <ol class="steps">
+    <li><b>Connect.</b> Insert a SIM with an SMS service, connect the Ethernet cable and the power (PoE or USB).</li>
+    <li><b>Find the address.</b> The gateway gets its address from DHCP – look it up in the router's client list. A fresh device without an Ethernet link opens the open WiFi <code>SMS-GW-XXXXXX</code> after about 10 s; join it and open <code>http://10.217.88.1/</code>.</li>
+    <li><b>Password.</b> Open <code>http://&lt;gateway address&gt;/</code> and log in with an empty password. On a blank board format the storage first (the form at the top), then set the admin password (8–64 characters).</li>
+    <li><b>Check.</b> After about a minute (the modem is switched on about 20 s after the start and then registers), check on the Status page that the modem is ready, the SIM is fine, it is registered with the network and has a signal.</li>
+    <li><b>API key.</b> On the API keys page create a key (the scopes <code>send</code> and <code>read</code> are preselected) and copy the token – it is shown only once.</li>
+    <li><b>First SMS.</b>
+<pre><code>curl -si http://192.0.2.10/api/v1/sms \
+  -H "Authorization: Bearer sgw_0123456789abcdef0123456789abcdef" \
+  -H "Content-Type: application/json" \
+  -d '{"to":"+420600000001","text":"Gateway test"}'
+
+HTTP/1.1 202 Accepted
+{"id":1,"status":"queued","parts":1,"encoding":"gsm7"}</code></pre>
+    The answer 202 means the message is stored in the queue.</li>
+    <li><b>Verify.</b> See the message's state on the Messages page → Sent and queued, or through the API: <code>curl -s http://192.0.2.10/api/v1/sms/1 -H "Authorization: Bearer sgw_…"</code> (the <code>status</code> field).</li>
+  </ol>
+  <p>Next: webhook and e-mail notifications (<a href="#notify">chapter 6</a>), cost protection (<a href="#webui">chapter 3</a>).</p>
+</div>
+</section>
+
+<!-- ============================================================ 1 -->
+<section class="doc" id="overview">
+<div data-lang="cs" lang="cs">
+  <h2>1. Přehled</h2>
+  <p>Brána přijímá SMS přes vestavěný LTE modem a trvale je ukládá do vlastní flash paměti, odesílá SMS z trvalé fronty se stavem každé části a s doručenkami a nabízí podnikovým systémům stabilní REST API, podepsaný webhook a e-mailová upozornění. Produktem je API; webové rozhraní slouží ke správě.</p>
+
+  <h3>Hardware</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Část</th><th>Popis</th></tr></thead>
+    <tbody>
+      <tr><td>Deska</td><td>Gateway Pro, procesor ESP32-WROOM-32E, flash 16 MB; pro zprávy a nastavení oddíl LittleFS o velikosti asi 7,9 MB</td></tr>
+      <tr><td>Modem</td><td>SIMCom A7682E (LTE Cat-1), řízený jen AT příkazy; používá se pouze pro SMS, ne pro datové připojení</td></tr>
+      <tr><td>Ethernet</td><td>LAN8720A, 10/100 Mb/s; hlavní síťové připojení</td></tr>
+      <tr><td>WiFi</td><td>volitelný režim stanice (ve výchozím stavu vypnutý) a přístupový bod pro první nastavení / obnovu</td></tr>
+      <tr><td>Napájení</td><td>PoE nebo USB (přepínač napájení na desce); stránka Status ukazuje aktuální zdroj</td></tr>
+      <tr><td>Rádio LoRa</td><td>modul SX1262 na desce firmware nepoužívá; při startu ho uspí (Status: „LoRa radio: sleep“)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Co brána umí</h3>
+  <ul>
+    <li>příjem SMS včetně vícedílných zpráv, kódování GSM-7, UCS-2 i binárních zpráv, s trvalým uložením (zpráva se z modemu smaže až po uložení);</li>
+    <li>odesílání z fronty: priorita, platnost (TTL), stav po částech, doručenky, opakování dočasných chyb;</li>
+    <li>log odeslaných zpráv a schránku přijatých zpráv s potvrzováním (ack);</li>
+    <li>REST API <code>/api/v1</code> s klíči a oprávněními, ochranu nákladů (povolené předvolby, hodinové a denní limity);</li>
+    <li>webhook (HTTP nebo ověřené HTTPS, podpis HMAC-SHA256) a e-mail (STARTTLS, SMTPS nebo SMTP);</li>
+    <li>webové rozhraní správce, aktualizaci firmwaru nahráním podepsaného obrazu s automatickým návratem při selhání.</li>
+  </ul>
+
+  <h3>Co brána neumí (mimo rozsah)</h3>
+  <ul>
+    <li>LoRa, MQTT, datové připojení přes LTE (LTE není záložní uplink), více SIM, hovory (příchozí hovor se zavěsí), USSD;</li>
+    <li>alfanumerického odesílatele: SMS odcházejí z čísla SIM;</li>
+    <li>odhlašování příjemců (opt-out / STOP) řeší integrující systém;</li>
+    <li>HTTPS server na zařízení: webové rozhraní i API jsou pouze HTTP (viz <a href="#security">Bezpečnost</a>);</li>
+    <li>automatické aktualizace nebo stahování firmwaru z URL.</li>
+  </ul>
+  <p>Propustnost je zhruba jedna část SMS za sekundu (omezení modemu), k tomu platí limity férového užívání operátora pro SIM. Doručení přijatých zpráv integraci i událostí webhooku je „alespoň jednou“ a pořadí není zaručeno. Stav <code>sent</code> bez <code>delivered</code> je normální konečný stav – operátor doručenku poslat nemusí.</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>1. Overview</h2>
+  <p>The gateway receives SMS through its built-in LTE modem and stores them durably in its own flash memory, sends SMS from a persistent queue with the state of every part and delivery reports, and offers business systems a stable REST API, a signed webhook and e-mail notifications. The product is the API; the web interface is for administration.</p>
+
+  <h3>Hardware</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>Board</td><td>Gateway Pro, ESP32-WROOM-32E processor, 16 MB flash; a LittleFS partition of about 7.9 MB for messages and settings</td></tr>
+      <tr><td>Modem</td><td>SIMCom A7682E (LTE Cat-1), driven by AT commands only; used for SMS only, not as a data connection</td></tr>
+      <tr><td>Ethernet</td><td>LAN8720A, 10/100 Mb/s; the main network connection</td></tr>
+      <tr><td>WiFi</td><td>an optional station mode (off by default) and an access point for the first setup / recovery</td></tr>
+      <tr><td>Power</td><td>PoE or USB (a power multiplexer on the board); the Status page shows the current source</td></tr>
+      <tr><td>LoRa radio</td><td>the SX1262 module on the board is not used by this firmware; it is put to sleep at boot (Status: "LoRa radio: sleep")</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the gateway does</h3>
+  <ul>
+    <li>receives SMS, including multi-part messages, GSM-7, UCS-2 and binary messages, and stores them durably (a message is deleted from the modem only after it is stored);</li>
+    <li>sends from a queue: priority, time to live (TTL), per-part state, delivery reports, retries of temporary errors;</li>
+    <li>keeps a log of sent messages and an inbox of received messages with acknowledgements;</li>
+    <li>REST API <code>/api/v1</code> with keys and scopes; cost protection (allowed prefixes, hourly and daily limits);</li>
+    <li>webhook (HTTP or verified HTTPS, HMAC-SHA256 signature) and e-mail (STARTTLS, SMTPS or SMTP);</li>
+    <li>admin web interface; firmware update by uploading a signed image, with automatic rollback on failure.</li>
+  </ul>
+
+  <h3>Out of scope</h3>
+  <ul>
+    <li>LoRa, MQTT, LTE data (LTE is not a backup uplink), several SIMs, voice calls (an incoming call is hung up), USSD;</li>
+    <li>alphanumeric sender: SMS are sent from the SIM's number;</li>
+    <li>recipient opt-out (STOP) is handled by the integrating system;</li>
+    <li>an HTTPS server on the device: the web interface and the API are plain HTTP only (see <a href="#security">Security notes</a>);</li>
+    <li>automatic updates or firmware downloads from a URL.</li>
+  </ul>
+  <p>Throughput is about one SMS part per second (a limit of the modem), plus the operator's fair-use limits for the SIM. Delivery of received messages to the integration and of webhook events is at least once, and the order is not guaranteed. <code>sent</code> without <code>delivered</code> is a normal final state: operators do not always send reports.</p>
+</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="doc" id="install">
+<div data-lang="cs" lang="cs">
+  <h2>2. Instalace a první spuštění</h2>
+
+  <h3>Napájení a SIM</h3>
+  <ul>
+    <li>Bránu napájejte přes PoE (ethernetový kabel z PoE switche nebo injektoru) nebo přes USB.</li>
+    <li>Vložte SIM s aktivní službou SMS. Modem se zapne asi 20 s po startu brány. PIN SIM se zadává na stránce Network (viz níže); SIM bez PIN nepotřebuje nic.</li>
+  </ul>
+
+  <h3>Síť</h3>
+  <ul>
+    <li><b>Ethernet</b> je hlavní připojení, ve výchozím stavu s adresou z DHCP. Pevnou adresu nastavíte na stránce Network.</li>
+    <li><b>WiFi stanice</b> je volitelná a ve výchozím stavu vypnutá (ovladač zabírá asi 21 kB RAM). Když má Ethernet adresu, provoz jde přes Ethernet; WiFi se použije, jen když Ethernet adresu nemá.</li>
+    <li><b>Čas</b>: brána se synchronizuje přes NTP (<code>pool.ntp.org</code>, <code>time.cloudflare.com</code>, <code>time.google.com</code>; NTP server oznámený přes DHCP nahradí první z nich). Dokud NTP neodpoví, převezme čas z mobilní sítě. Platný čas je nutný pro hodinové a denní limity odesílání a pro ověřené TLS. Povolte bráně odchozí NTP (UDP 123).</li>
+    <li>Webové rozhraní i API jsou na portu 80 (HTTP). Bránu provozujte v izolované síti / VLAN nebo za reverzní proxy s TLS (viz <a href="#security">Bezpečnost</a>).</li>
+    <li>Podsíť 10.217.88.0/24 je vyhrazena pro přístupový bod brány: LAN ji nesmí používat (API klienty z ní odmítá).</li>
+  </ul>
+
+  <h3>Nové zařízení: přístupový bod pro nastavení</h3>
+  <p>Zařízení bez hesla správce spustí <b>otevřenou</b> WiFi síť <code>SMS-GW-XXXXXX</code> (přípona z MAC adresy), pokud 10 s nemá link Ethernetu ani připojenou WiFi stanici. Připojte se k ní a otevřete <code>http://10.217.88.1/</code> (DNS přístupového bodu odpovídá na každé jméno touto adresou, takže se stránka často otevře sama). Je-li připojen Ethernet, přístupový bod se nespustí – bránu pak najdete podle adresy přidělené DHCP serverem a otevřete ji v prohlížeči.</p>
+  <div class="box warn"><p>Dokud heslo správce není nastavené (nové zařízení nebo po příkazu <code>reset-password</code>), přihlásí se prázdným heslem kdokoli, kdo se k webovému rozhraní dostane – při spuštěném přístupovém bodu pro nastavení tedy kdokoli v dosahu jeho otevřené WiFi. Heslo nastavte ihned.</p></div>
+
+  <h3>Postup prvního spuštění</h3>
+  <ol>
+    <li><b>Přihlášení</b>: bez nastaveného hesla se přihlásíte prázdným heslem. Každá stránka pak vede na stránku hesla.</li>
+    <li><b>Nejdřív úložiště</b>: když se oddíl úložiště nepřipojil (prázdná deska), stránka hesla nabídne nahoře formulář <i>Format the storage</i>. Zaškrtněte potvrzení, že formátování smaže vše na oddílu, a naformátujte. Pokud zařízení už dříve data mělo, nejdřív ho jednou restartujte – připojení může selhat i z přechodné příčiny a formátování data smaže. Brána nic neformátuje sama.</li>
+    <li><b>Potom heslo správce</b> (8 až 64 znaků). Heslo se ukládá do NVS mimo oddíl úložiště, takže se uloží i bez úložiště; nastavení, API klíče a zprávy se ale uložit nedají, dokud úložiště není naformátované – výsledná stránka to řekne.</li>
+    <li>Přístupový bod, který běží ve chvíli nastavení hesla, běží dál, dokud se neobjeví lokální síť (link Ethernetu nebo připojená WiFi stanice); pak se zastaví a už se znovu nespustí. Na stránce Network nastavte síť.</li>
+    <li>Dále: časové pásmo (System, výchozí <code>Europe/Prague</code>), SIM PIN a APN (Network), API klíče, ochrana nákladů, upozornění.</li>
+  </ol>
+
+  <h3>Obnovovací přístupový bod</h3>
+  <p>S nastaveným heslem správce se přístupový bod při výpadku linku <b>nikdy</b> nespustí. Volitelně (System → <i>Recovery access point after boot</i>, výchozí vypnuto) brána po každém startu otevře síť chráněnou WPA2 na 5 minut, déle jen dokud je připojeno zařízení, nejvýš 30 minut od startu. Heslo sítě je náhodné (16 znaků), vznikne na zařízení a zobrazí se jen přihlášenému správci na stránce System, kde lze vygenerovat nové. S heslem správce nesouvisí. Špatnou statickou adresu nebo VLAN tak opravíte po vypnutí a zapnutí brány.</p>
+  <ul>
+    <li>Klientům přístupového bodu se REST API nikdy neposkytuje (403).</li>
+    <li>Přístupový bod zabírá asi 30 kB paměti; upozornění (webhook, e-mail) mezitím čekají a odejdou po jeho zastavení.</li>
+    <li>Bez obnovovacího přístupového bodu se špatné nastavení sítě opraví příkazem <code>reset-network</code> na sériové konzoli (viz <a href="#diagnostics">Diagnostika</a>).</li>
+  </ul>
+</div>
+<div data-lang="en" lang="en">
+  <h2>2. Installation and first start</h2>
+
+  <h3>Power and SIM</h3>
+  <ul>
+    <li>Power the gateway over PoE (the Ethernet cable from a PoE switch or injector) or over USB.</li>
+    <li>Insert a SIM with an active SMS service. The modem is switched on about 20 s after the gateway starts. A SIM PIN is entered on the Network page (below); a SIM without a PIN needs nothing.</li>
+  </ul>
+
+  <h3>Network</h3>
+  <ul>
+    <li><b>Ethernet</b> is the main connection, by default with an address from DHCP. A static address is set on the Network page.</li>
+    <li><b>WiFi station</b> is optional and off by default (the driver takes about 21 kB of RAM). While Ethernet has an address, traffic goes over Ethernet; WiFi is used only when Ethernet has none.</li>
+    <li><b>Time</b>: the gateway synchronises over NTP (<code>pool.ntp.org</code>, <code>time.cloudflare.com</code>, <code>time.google.com</code>; an NTP server announced by DHCP takes the place of the first one). Until NTP answers it takes the time from the mobile network. A valid clock is required for the hourly and daily sending limits and for verified TLS. Allow outgoing NTP (UDP 123) for the gateway.</li>
+    <li>The web interface and the API are on port 80 (HTTP). Run the gateway in an isolated network / VLAN or behind a TLS reverse proxy (see <a href="#security">Security notes</a>).</li>
+    <li>The subnet 10.217.88.0/24 is reserved for the gateway's access point: the LAN must not use it (the API refuses clients from it).</li>
+  </ul>
+
+  <h3>Fresh device: the setup access point</h3>
+  <p>A device without an admin password opens an <b>open</b> WiFi network <code>SMS-GW-XXXXXX</code> (the suffix comes from the MAC address) when it has had neither an Ethernet link nor a connected WiFi station for 10 s. Join it and open <code>http://10.217.88.1/</code> (the access point's DNS answers every name with this address, so the page often opens by itself). With Ethernet connected the access point does not start: find the gateway by the address the DHCP server gave it and open it in a browser.</p>
+  <div class="box warn"><p>While no admin password is set (a fresh device, or after the <code>reset-password</code> command), anyone who reaches the web interface logs in with an empty password – with the setup access point running, that is anyone in range of its open WiFi. Set the password at once.</p></div>
+
+  <h3>First-start flow</h3>
+  <ol>
+    <li><b>Log in</b>: without a password set, log in with an empty password. Every page then leads to the password page.</li>
+    <li><b>The storage first</b>: when the storage partition did not mount (a blank board), the password page offers the <i>Format the storage</i> form at the top. Tick the confirmation that formatting erases everything on the partition, and format. If the device held data before, restart it once first – a mount can fail for a passing reason and formatting erases the data. The gateway never formats by itself.</li>
+    <li><b>Then the admin password</b> (8 to 64 characters). The password is kept in NVS, outside the storage partition, so it is saved even without the storage; settings, API keys and messages cannot be saved until the storage is formatted – the result page says so.</li>
+    <li>An access point that runs when the password is set keeps running until local network access appears (an Ethernet link or a connected WiFi station); then it stops and never starts again. Set up the network on the Network page.</li>
+    <li>Next: the time zone (System, default <code>Europe/Prague</code>), the SIM PIN and APN (Network), API keys, cost protection, notifications.</li>
+  </ol>
+
+  <h3>Recovery access point</h3>
+  <p>With an admin password set, the access point <b>never</b> starts on a link loss. Optionally (System → <i>Recovery access point after boot</i>, off by default) the gateway opens a WPA2 network for 5 minutes after every start, longer only while a device is connected, at most 30 minutes after the start. Its passphrase is random (16 characters), made on the device, and shown only to the logged-in admin on the System page, where a new one can be generated. It has nothing to do with the admin password. A wrong static address or VLAN is then fixed by a power cycle.</p>
+  <ul>
+    <li>The REST API is never served to access point clients (403).</li>
+    <li>The access point takes about 30 kB of memory; notifications (webhook, e-mail) wait meanwhile and go out once it stops.</li>
+    <li>Without the recovery access point a wrong network setting is fixed with <code>reset-network</code> on the serial console (see <a href="#diagnostics">Diagnostics</a>).</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="doc" id="webui">
+<div data-lang="cs" lang="cs">
+  <h2>3. Webové rozhraní správce</h2>
+  <p>Webové rozhraní je v angličtině; názvy stránek, polí a tlačítek zde uvádíme tak, jak jsou na obrazovce.</p>
+  <p>Rozhraní běží na <code>http://&lt;adresa brány&gt;/</code> (port 80). Jeden účet správce s heslem; relace je náhodný token v cookie s příznaky HttpOnly a SameSite=Strict, drží se jen v RAM (restart všechny odhlásí), nejvýš 4 současné relace, relace vyprší po 24 h nečinnosti. Pět chybných hesel z jedné adresy ji zablokuje na 60 s; po 10 chybách za minutu celkem se pokusy omezí na jeden za sekundu. Heslo se ukládá jako PBKDF2-HMAC-SHA256 s náhodnou solí.</p>
+  <p>Každý formulář, který něco mění, nese token relace (ochrana CSRF); požadavek ze stránky jiného webu se odmítne. Za reverzní proxy zachovejte hlavičku <code>Host</code> – formulář, jehož <code>Origin</code> neodpovídá <code>Host</code>, se odmítne (403). Veškerý text pocházející ze zpráv se zobrazuje jako prostý text; řídicí znaky směru textu (bidi) se ukazují viditelně, např. <code>[U+202E]</code>, a neuplatní se.</p>
+
+  <h3>Status</h3>
+  <p>Nahoře <b>alarmy</b>: co je špatně, co to znamená pro zprávy a odkaz na stránku, kde se to řeší. Například: nepřipojené úložiště, úložiště zpráv se neotevřelo (chyba čtení), úložiště se znovu sestavuje po startu, <code>storage.error</code> (selhal zápis), <code>storage.state_lost</code>, <code>storage.missing_message</code>, <code>storage.corrupt</code>, <code>inbox.evicted</code> (nepotvrzené zprávy vyřazené kvótou nebo stářím), <code>queue.full</code>, modem vypnutý nebo nemůže odesílat, SIM bez čísla SMS centra, plné úložiště zpráv v modemu, neplatný čas (limity zamrzlé), dosažený globální limit, běžící obnovovací přístupový bod, TLS bez ověření, selhávající webhook nebo e-mail, stav aktualizace firmwaru. Alarmy úložiště zůstávají, dokud je nesmažete tlačítkem <i>Clear the storage alarms</i> nebo do restartu; nový problém je zvedne znovu.</p>
+  <p>Dále přehled: firmware, doba běhu, příčina posledního restartu, čas a jeho zdroj (NTP / mobilní síť), zdroj napájení, paměť (volná, největší blok, minimum), <code>instance_id</code>; modem (stav, SIM, síť, signál, úložiště zpráv); úložiště zpráv (přijaté, odeslané, fronty, oddíl, zápisy do flash); REST API (klíče, požadavky, odmítnuté, 503, odeslané části); upozornění; síť (uplink, link a rychlost Ethernetu, DHCP / statická adresa, IP, výchozí brána, WiFi, přístupový bod, rádio LoRa).</p>
+
+  <h3>Messages</h3>
+  <ul>
+    <li><b>Received</b> – přijaté zprávy od nejnovější, 50 na stránku (odkaz <i>Older</i>). Detail zprávy ukáže části a text a umožní zprávu <b>potvrdit</b> (ack), stejně jako <code>POST /api/v1/inbox/ack</code>.</li>
+    <li><b>Sent and queued</b> – na první stránce fronta, pak log odeslaných od nejnovější. Detail ukáže stav každé části, doručenku, klíč (<code>key_id</code>) a <code>ref</code>; zprávu ve frontě lze <b>zrušit</b> (zruší se části, které ještě čekají).</li>
+    <li>Dlouhý text se v detailu může zkrátit s poznámkou; celý je v API.</li>
+  </ul>
+
+  <h3>Send test SMS</h3>
+  <p>Zkušební SMS jde přesně cestou <code>POST /api/v1/sms</code>: stejná kontrola, ochrana nákladů (povolené předvolby, výjimky, globální limity) a fronta. Pole: příjemce (mezinárodní formát), text, kódování (auto / GSM-7 / UCS-2), požadavek na doručenku. Zpráva se zaznamená s klíčem „web“ (v API <code>key_id: null</code>) a <code>ref</code> „web“ a počítá se jen do globálních limitů. Druhé odeslání téhož formuláře (obnovení stránky, dvojklik) nevytvoří druhou zprávu. Odeslání, potvrzení a zrušení sdílejí s API dvě zápisové úlohy: při zátěži z API může stránka odpovědět „busy, try again“.</p>
+
+  <h3>API keys</h3>
+  <dl class="set">
+    <dt>Nový klíč</dt><dd>Název (1–24 bajtů UTF-8; s diakritikou se vejde méně znaků), oprávnění <code>send</code> / <code>read</code> / <code>admin</code>, volitelně vlastní limity částí za hodinu a za den (0 = jen globální limit). Nejvýš 4 klíče. Token se zobrazí <b>jen jednou</b> při vytvoření; brána si ponechá jen jeho SHA-256.</dd>
+    <dt>Existující klíč</dt><dd>Id (<code>key_id</code> 0–3), oprávnění, vytvořen, naposledy použit, vlastní limity (lze změnit), tlačítko <i>Revoke</i> (zneplatní token okamžitě).</dd>
+  </dl>
+  <p>Bez klíčů API odmítá vše kromě <code>GET /api/v1/healthz</code>.</p>
+
+  <h3>Cost protection</h3>
+  <dl class="set">
+    <dt>Allowed prefixes</dt><dd>Povolené předvolby, oddělené čárkou (výchozí <code>+420</code>); nejvýš 8 předvoleb, každá nejvýš 8 znaků (<code>+</code> a číslice). Ostatní čísla se odmítnou.</dd>
+    <dt>Explicit exceptions</dt><dd>Výslovně povolená prémiová, zvláštní nebo krátká čísla či rozsahy: nejvýš 8 položek, každá nejvýš 16 znaků (<code>+</code> a číslice); výjimka platí pro každé číslo, které jí začíná. Pod +420 projdou bez výjimky jen běžná čísla: 9 číslic začínajících 2–5 (pevné linky) nebo 6–7 (mobilní a běžná negeografická) kromě 700 (osobní čísla, přesměrovaná kamkoli si držitel zvolí); vše ostatní (700, 0xx, 1xx, 8xx, 9xx – osobní, prémiová, se zvláštním tarifem, VoIP, privátní sítě – a krátká či neúplná čísla) se odmítne.</dd>
+    <dt>Global parts per hour / per day</dt><dd>Globální limity částí (výchozí 200 za hodinu, 1 000 za den; 0 = bez limitu).</dd>
+  </dl>
+  <div class="box warn"><p>Pod jakoukoli jinou povolenou předvolbou se kontroluje jen délka čísla: <b>ochrana proti prémiovým číslům tam není</b>.</p></div>
+  <p>Stránka ukazuje odeslané části v této hodině a dnes.</p>
+
+  <h3>Notifications</h3>
+  <p>Nastavení webhooku a e-mailu, popsané podrobně v kapitole <a href="#notify">Webhook a e-mailová upozornění</a>. Oba kanály jsou ve výchozím stavu vypnuté (volba <i>Enabled</i>). U každého kanálu je jeho stav (stav, nevyřízené události, doručené / neúspěšné pokusy, poslední chyba, poslední úspěch), tlačítko pro zkušební událost / e-mail a formulář pro vlastní CA.</p>
+
+  <h3>Network</h3>
+  <dl class="set">
+    <dt>Ethernet</dt><dd>Adresování DHCP nebo Static (IP adresa, maska, výchozí brána, DNS 1 – prázdné = výchozí brána, DNS 2 volitelný). Adresy se kontrolují (brána v podsíti, adresa není adresou sítě ani broadcastu). <i>Save and restart</i> – brána se restartuje.</dd>
+    <dt>WiFi station</dt><dd><i>Use WiFi</i>, název sítě (SSID, max. 32 bajtů), heslo (8–63 tisknutelných znaků ASCII nebo 64 hexadecimálních číslic; prázdné pole u stejné sítě ponechá uložené heslo, u nové sítě znamená otevřenou síť). Při výpadku se stanice znovu připojuje každých 60 s. Otevřený přístupový bod pro nastavení se může spustit jen na zařízení bez hesla správce (nové, nebo po <code>reset-password</code> na sériové konzoli), a to asi po 10 s bez linku Ethernetu a bez připojené WiFi stanice – nastavená, ale nepřipojená WiFi ho nezastaví. Jakmile běží, zůstane zapnutý (i po nastavení hesla), dokud link nebo připojená stanice nevydrží asi 5 s. Uloží se s restartem.</dd>
+    <dt>LTE modem</dt><dd><i>Modem enabled</i> (výchozí zapnuto; vypnutí a zapnutí platí hned), APN (prázdné = od sítě), SIM PIN (4–8 číslic; prázdné = ponechat uložený), <i>Remove the stored PIN</i>. APN a PIN platí při příštím startu modemu. PIN se posílá jen jednou: když ho SIM odmítne, brána ho znovu nepošle, dokud nezadáte nový (stránka na to upozorní).</dd>
+  </dl>
+
+  <h3>System</h3>
+  <dl class="set">
+    <dt>Storage</dt><dd>Jen když oddíl není připojený: formulář pro formátování s potvrzením (a rada: pokud zařízení už data mělo, nejdřív ho jednou restartujte).</dd>
+    <dt>Time zone</dt><dd>Časové pásmo (výchozí Europe/Prague) pro čas na stránce Status a časová razítka v logu. Stránky zpráv a klíčů, API i upozornění uvádějí čas v UTC.</dd>
+    <dt>Admin password</dt><dd>Změna hesla (vyžaduje současné heslo).</dd>
+    <dt>Recovery access point</dt><dd>Název sítě, heslo (passphrase), <i>Generate a new passphrase</i>, přepínač <i>Recovery access point after boot</i> (uloží se s restartem).</dd>
+    <dt>Restart</dt><dd>Řízený restart brány. Pokud nový firmware ještě čeká na ověření, restart na něj počká (nejvýš 180 s od první žádosti), viz <a href="#firmware">Aktualizace firmwaru</a>.</dd>
+  </dl>
+
+  <h3>Firmware</h3>
+  <p>Běžící verze, podpis nainstalovaného obrazu, podpisové klíče, stav ověření nového firmwaru, poslední instalace; nahrání obrazu (<code>.bin</code>), potvrzení obrazu, který na potvrzení čeká, a přepínač <i>Signed images only</i>. Podrobnosti v kapitole <a href="#firmware">Aktualizace firmwaru</a>.</p>
+
+  <h3>Logs</h3>
+  <p>Záznamy od nejnovějšího, filtr úrovně (Errors, Warnings and errors, Info and above, Debug and above, All), volitelné automatické obnovení po 10, 30 nebo 60 s, tlačítko <i>Clear</i>. Texty zpráv se do logu nikdy nezapisují; telefonní čísla jen maskovaná (např. <code>+420******123</code>), alfanumerický odesílatel celý. Log je v RAM a restart ho smaže; stejné řádky jdou i na sériovou konzoli.</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>3. Admin web interface</h2>
+  <p>The web interface is in English; the names of pages, fields and buttons are given here as they appear on the screen.</p>
+  <p>The interface runs at <code>http://&lt;gateway address&gt;/</code> (port 80). One admin account with a password; a session is a random token in an HttpOnly, SameSite=Strict cookie, kept in RAM only (a restart logs everyone out), at most 4 sessions at a time, a session expires after 24 h without use. Five wrong passwords from one address lock it for 60 s; after 10 failures within a minute in all, attempts are limited to one a second. The password is stored as PBKDF2-HMAC-SHA256 with a random salt.</p>
+  <p>Every form that changes something carries the session's form token (CSRF protection); a request from another site's page is refused. Behind a reverse proxy keep the <code>Host</code> header – a form whose <code>Origin</code> does not match <code>Host</code> is refused (403). Every text that comes from a message is shown escaped; bidirectional control characters are shown visibly, e.g. <code>[U+202E]</code>, not applied.</p>
+
+  <h3>Status</h3>
+  <p><b>Alarms</b> first: what is wrong, what it means for the messages, and a link to the page that deals with it. For example: the storage not mounted, the message store not opened (read error), the store being rebuilt after the start, <code>storage.error</code> (a write failed), <code>storage.state_lost</code>, <code>storage.missing_message</code>, <code>storage.corrupt</code>, <code>inbox.evicted</code> (unacknowledged messages removed by the quota or by age), <code>queue.full</code>, the modem switched off or unable to send, the SIM without an SMS centre number, the modem's message storage full, no valid clock (limits frozen), the global limit reached, the recovery access point running, TLS without verification, a failing webhook or e-mail channel, the state of a firmware update. The storage alarms stay until they are cleared with <i>Clear the storage alarms</i> or until a restart; a new problem raises them again.</p>
+  <p>Then the overview: firmware, uptime, the reason for the last restart, the time and its source (NTP / mobile network), the power source, memory (free, largest block, lowest), <code>instance_id</code>; the modem (state, SIM, network, signal, message storage); the message store (received, sent, queues, partition, flash writes); the REST API (keys, requests, refused, 503, parts sent); notifications; the network (uplink, Ethernet link and speed, DHCP / static, IP, default gateway, WiFi, access point, LoRa radio).</p>
+
+  <h3>Messages</h3>
+  <ul>
+    <li><b>Received</b> – received messages, newest first, 50 a page (link <i>Older</i>). The detail of a message shows its parts and text and lets you <b>acknowledge</b> it, like <code>POST /api/v1/inbox/ack</code>.</li>
+    <li><b>Sent and queued</b> – the queue on the first page, then the sent log, newest first. The detail shows the state of every part, the delivery report, the key (<code>key_id</code>) and <code>ref</code>; a queued message can be <b>cancelled</b> (the parts still waiting are cancelled).</li>
+    <li>A long text may be shortened in the detail, with a note; the full text is in the API.</li>
+  </ul>
+
+  <h3>Send test SMS</h3>
+  <p>A test SMS takes exactly the path of <code>POST /api/v1/sms</code>: the same validation, the cost protection (allowed prefixes, exceptions, the global limits) and the queue. Fields: the recipient (international format), the text, the encoding (auto / GSM-7 / UCS-2), a delivery report request. The message is recorded with key "web" (<code>key_id: null</code> in the API) and <code>ref</code> "web" and counts against the global limits only. Submitting the same form twice (a reload, a double click) does not create a second message. Send, acknowledge and cancel share the two write jobs with the API: under API load the page may answer "busy, try again".</p>
+
+  <h3>API keys</h3>
+  <dl class="set">
+    <dt>New key</dt><dd>A name (1–24 bytes of UTF-8; fewer characters with accents), the scopes <code>send</code> / <code>read</code> / <code>admin</code>, optionally its own part limits per hour and per day (0 = the global limit only). At most 4 keys. The token is shown <b>once</b>, when the key is created; the gateway keeps only its SHA-256.</dd>
+    <dt>An existing key</dt><dd>Id (<code>key_id</code> 0–3), scopes, created, last used, its own limits (editable), and <i>Revoke</i> (the token is refused at once).</dd>
+  </dl>
+  <p>Without keys the API refuses everything but <code>GET /api/v1/healthz</code>.</p>
+
+  <h3>Cost protection</h3>
+  <dl class="set">
+    <dt>Allowed prefixes</dt><dd>Comma separated (default <code>+420</code>); at most 8 prefixes of at most 8 characters each (<code>+</code> and digits). Other numbers are refused.</dd>
+    <dt>Explicit exceptions</dt><dd>Premium, special-rate or short numbers or ranges allowed explicitly: at most 8 entries of at most 16 characters each (<code>+</code> and digits); an exception covers every number that starts with it. Under +420 only ordinary numbers pass without an exception: 9 digits starting 2–5 (geographic) or 6–7 (mobile and ordinary non-geographic) except 700 (personal numbers, forwarded wherever the holder chooses); everything else (700, 0xx, 1xx, 8xx, 9xx – personal, premium, special rate, VoIP, private networks – and short or incomplete numbers) is refused.</dd>
+    <dt>Global parts per hour / per day</dt><dd>Global part limits (defaults 200 an hour, 1,000 a day; 0 = no limit).</dd>
+  </dl>
+  <div class="box warn"><p>Under any other prefix you allow only the length of the number is checked: <b>there is no premium protection there</b>.</p></div>
+  <p>The page shows the parts sent this hour and today.</p>
+
+  <h3>Notifications</h3>
+  <p>The webhook and e-mail settings, described in detail in <a href="#notify">Webhook and e-mail notifications</a>. Both channels are off by default (the <i>Enabled</i> checkbox). Each channel shows its status (state, backlog, delivered / failed attempts, last error, last success), a button for a test event / e-mail, and the form for an own CA.</p>
+
+  <h3>Network</h3>
+  <dl class="set">
+    <dt>Ethernet</dt><dd>Addressing DHCP or Static (IP address, subnet mask, gateway, DNS 1 – empty = the gateway, DNS 2 optional). The addresses are checked (the gateway in the subnet, the address is neither the network nor the broadcast address). <i>Save and restart</i> – the gateway restarts.</dd>
+    <dt>WiFi station</dt><dd><i>Use WiFi</i>, the network name (SSID, at most 32 bytes), the password (8–63 printable ASCII characters or 64 hex digits; an empty field keeps the stored password for the same network and means an open network for a new one). While down, the station reconnects every 60 s. The open setup access point can start only on a device without an admin password (a new one, or after <code>reset-password</code> on the serial console), after about 10 s without an Ethernet link and without a connected WiFi station – a configured WiFi network that is not connected does not stop it. Once running it stays up (also after the password is set) until a link or a station has held for about 5 s. Saved with a restart.</dd>
+    <dt>LTE modem</dt><dd><i>Modem enabled</i> (on by default; switching it on or off applies at once), APN (empty = from the network), SIM PIN (4–8 digits; empty = keep the stored one), <i>Remove the stored PIN</i>. The APN and the PIN apply at the next start of the modem. The PIN is sent once: when the SIM refuses it, the gateway does not send it again until you enter a new one (the page says so).</dd>
+  </dl>
+
+  <h3>System</h3>
+  <dl class="set">
+    <dt>Storage</dt><dd>Only while the partition is not mounted: the format form with its confirmation (and the advice: if the device held data, restart it once first).</dd>
+    <dt>Time zone</dt><dd>The time zone (default Europe/Prague) of the time on the Status page and of the log time stamps. The message and key pages, the API and the notifications give times in UTC.</dd>
+    <dt>Admin password</dt><dd>Change the password (needs the current one).</dd>
+    <dt>Recovery access point</dt><dd>Network name, passphrase, <i>Generate a new passphrase</i>, the switch <i>Recovery access point after boot</i> (saved with a restart).</dd>
+    <dt>Restart</dt><dd>A controlled restart of the gateway. While a new firmware still waits for its validation, the restart waits for it (at most 180 s from the first request), see <a href="#firmware">Firmware updates</a>.</dd>
+  </dl>
+
+  <h3>Firmware</h3>
+  <p>The running version, the signature of the installed image, the signing keys, the validation state of a new firmware, the last install; the image upload (<code>.bin</code>), the confirmation of an image that waits for it, and the switch <i>Signed images only</i>. Details in <a href="#firmware">Firmware updates</a>.</p>
+
+  <h3>Logs</h3>
+  <p>Entries newest first, a level filter (Errors, Warnings and errors, Info and above, Debug and above, All), an optional auto-refresh every 10, 30 or 60 s, and <i>Clear</i>. Message texts are never logged; phone numbers only masked (e.g. <code>+420******123</code>), an alphanumeric sender as it is. The log is kept in RAM and a restart clears it; the same lines go to the serial console.</p>
+</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="doc" id="messages">
+<div data-lang="cs" lang="cs">
+  <h2>4. Zprávy</h2>
+
+  <h3>Příjem</h3>
+  <ul>
+    <li>Brána čte úložiště zpráv modemu (paměť modemu každých 60 s a ihned po oznámení nové zprávy nebo doručenky, SIM každých 10 minut) a dekóduje každou PDU.</li>
+    <li><b>Nejdřív uložit, pak smazat</b>: zpráva se trvale zapíše do úložiště brány a teprve potom (po dalším úplném výpisu, který ji ukázal beze změny) se smaže z modemu. Duplicitní PDU se rozpozná a neuloží podruhé.</li>
+    <li>Ukládá se surové TPDU (bez adresy SMSC) a metadata; text se dekóduje při čtení. Podporuje se GSM-7 včetně rozšířené tabulky, UCS-2, binární zprávy (<code>encoding: "binary"</code>, hex v poli <code>data</code>) a alfanumerický odesílatel.</li>
+    <li>Při chybě zápisu (ne kvóty) zůstanou zprávy v modemu a zvedne se alarm <code>storage.error</code>; nic se nezahodí.</li>
+  </ul>
+
+  <h3>Vícedílné zprávy</h3>
+  <ul>
+    <li>Části se skládají podle odesílatele a reference zprávy (8bitové i 16bitové reference). Do složení se drží nejvýš 64 rozpracovaných částí.</li>
+    <li>Nepřijdou-li všechny části do 1 hodiny, uloží se zpráva s tím, co přišlo, jako neúplná (<code>complete: false</code>); později došlé části tvoří další neúplnou zprávu. Při plném prostoru pro skládání se nejstarší skupina uzavře jako neúplná.</li>
+  </ul>
+
+  <h3>Úložiště, retence a vyřazování</h3>
+  <ul>
+    <li>Archiv přijatých a odeslaných zpráv zabírá nejvýš asi 3,5 MB, v poměru přijaté : odeslané = 55 : 45. Přijatých se vejde zhruba 10 až 15 tisíc běžných SMS.</li>
+    <li>Retence podle stáří: 90 dní (posuzuje se jen při platném čase). Při překročení kvóty, stáří, více než 32 768 živých id přijatých zpráv nebo zaplnění tabulky segmentů se vyřadí nejstarší segment archivu (nikdy ne ten nejnovější).</li>
+    <li>Vyřazení maže i <b>nepotvrzené</b> přijaté zprávy: pak se zvedne alarm <code>inbox.evicted</code> a zvýší se čítač <code>storage.unacked_evicted</code>. Integrace proto musí zprávy potvrzovat.</li>
+    <li>Id zpráv rostou monotónně. <code>instance_id</code> (16 hex číslic) se změní, když se úložiště naformátuje nebo začne znovu; deduplikujte vždy podle <code>instance_id</code> + <code>id</code>.</li>
+  </ul>
+
+  <h3>Odesílání a fronta</h3>
+  <ul>
+    <li><code>POST /api/v1/sms</code> (nebo Send test SMS) zprávu trvale uloží do fronty, než odpoví <code>202</code>. Fronta má kapacitu 150 zpráv po nejvýš 10 částech.</li>
+    <li>Odesílá se vždy jedna část naráz: nejdřív priorita <code>high</code>, pak nejstarší. Modem odešle zhruba jednu část za sekundu.</li>
+    <li>Před odesláním části se trvale zapíše stav <code>sending</code>. Restart během odesílání proto udělá z části <code>unknown</code> – nikdy duplikát. Část <code>unknown</code> brána <b>nikdy</b> sama neodešle znovu.</li>
+    <li>Chyby: chyba, která prokazuje neodeslání, se opakuje s exponenciálním odstupem (nejvýš 5 pokusů celkem, u kódu 38 dva); trvalá chyba → <code>failed</code>; nejednoznačný výsledek (vypršení času, neznámý kód) → <code>unknown</code>. Čekání na odpověď modemu je nejvýš 120 s.</li>
+    <li>Když se část neodešle (<code>failed</code>, <code>expired</code>, <code>unknown</code>), další části téže zprávy se už neposílají (<code>skipped</code>) – neplatí se za zprávu, kterou si telefon nesloží.</li>
+    <li>Bez sítě nebo SIM fronta čeká a pokusy se nečerpají. Části neodeslané do <code>ttl</code> (výchozí 1 h, nejvýš 72 h) skončí jako <code>expired</code>. <code>validity</code> (výchozí 24 h, nejvýš 72 h) určuje, jak dlouho se o doručení snaží síť.</li>
+  </ul>
+
+  <h3>Doručenky</h3>
+  <ul>
+    <li>Se <code>report: true</code> brána žádá síť o doručenky a páruje je s odeslanými částmi (reference zprávy, příjemce, čas). Čeká se až do <code>sent_at + validity + 1 h</code>; potom je stav <code>sent</code> konečný.</li>
+    <li>Tabulka čekajících doručenek má 384 položek; při zaplnění se nejstarší zahodí (zpráva zůstane <code>sent</code>).</li>
+  </ul>
+
+  <h3>Limity a ochrana nákladů</h3>
+  <ul>
+    <li>Číslo musí začínat povolenou předvolbou; pod +420 projdou jen běžná pevná a mobilní čísla (ne 700 – osobní čísla), ostatní jen jako výslovné výjimky (viz <a href="#webui">Cost protection</a>). Odmítnutí: 422 <code>number_not_allowed</code>, nic se nezařadí.</li>
+    <li>Limity počítají <b>části</b> za hodinu a za den, globálně a pro každý klíč. Do limitu se počítají části odeslané v aktuální hodině / dni (i <code>unknown</code> – mohla být účtována), části čekající ve frontě a nová zpráva. Překročení: 429 <code>limit_exceeded</code> s <code>Retry-After</code> do další hodiny / dne (UTC).</li>
+    <li><b>Bez platného času</b> (ani NTP, ani čas mobilní sítě) se čítače nepřetočí: po dosažení limitu odpovídá <code>POST /sms</code> 429, dokud čas není platný. Čítače se ukládají, restart je nevynuluje.</li>
+  </ul>
+</div>
+<div data-lang="en" lang="en">
+  <h2>4. Messages</h2>
+
+  <h3>Receiving</h3>
+  <ul>
+    <li>The gateway reads the modem's message storage (the modem memory every 60 s and at once when a new message or report is announced, the SIM every 10 minutes) and decodes every PDU.</li>
+    <li><b>Store, then delete</b>: a message is written durably into the gateway's storage and only then (after a later complete listing showed it unchanged) deleted from the modem. A duplicate PDU is recognised and not stored twice.</li>
+    <li>The raw TPDU (without the SMSC address) and metadata are stored; the text is decoded when it is read. GSM-7 including the extension table, UCS-2, binary messages (<code>encoding: "binary"</code>, hex in <code>data</code>), alphanumeric senders.</li>
+    <li>On a write error (not the quota) the messages stay in the modem and the alarm <code>storage.error</code> is raised; nothing is dropped.</li>
+  </ul>
+
+  <h3>Multi-part messages</h3>
+  <ul>
+    <li>Parts are joined by sender and message reference (8-bit and 16-bit references). At most 64 parts are held for joining.</li>
+    <li>When not every part arrives within 1 hour, the message is stored with what came, as incomplete (<code>complete: false</code>); parts arriving later form another incomplete message. When the joining space is full, the oldest group is closed as incomplete.</li>
+  </ul>
+
+  <h3>Storage, retention and eviction</h3>
+  <ul>
+    <li>The archive of received and sent messages takes at most about 3.5 MB, received : sent = 55 : 45. The received part holds roughly 10 to 15 thousand ordinary SMS.</li>
+    <li>Retention by age: 90 days (judged only with a valid clock). Over the quota or the age, with more than 32,768 live received ids, or with the segment table full, the oldest archive segment is removed (never the newest one).</li>
+    <li>Eviction also removes <b>unacknowledged</b> received messages: the alarm <code>inbox.evicted</code> is raised and the counter <code>storage.unacked_evicted</code> is incremented then. Integrations must therefore acknowledge.</li>
+    <li>Message ids grow monotonically. <code>instance_id</code> (16 hex digits) changes when the storage is formatted or starts anew; always deduplicate by <code>instance_id</code> + <code>id</code>.</li>
+  </ul>
+
+  <h3>Sending and the queue</h3>
+  <ul>
+    <li><code>POST /api/v1/sms</code> (or Send test SMS) stores the message durably in the queue before it answers <code>202</code>. The queue holds 150 messages of at most 10 parts.</li>
+    <li>One part is sent at a time: priority <code>high</code> first, then the oldest. The modem sends about one part a second.</li>
+    <li>Before a part is sent, the state <code>sending</code> is written durably. A restart during a send therefore makes the part <code>unknown</code> – never a duplicate. The gateway <b>never</b> sends an <code>unknown</code> part again by itself.</li>
+    <li>Errors: an error that proves the part was not sent is retried with exponential backoff (at most 5 attempts in all, 2 for code 38); a permanent error → <code>failed</code>; an ambiguous outcome (timeout, unknown code) → <code>unknown</code>. The modem's answer is awaited at most 120 s.</li>
+    <li>When a part is not sent (<code>failed</code>, <code>expired</code>, <code>unknown</code>), the remaining parts of that message are not sent (<code>skipped</code>) – no use paying for a message the phone cannot join.</li>
+    <li>Without network or SIM the queue waits and no attempts are used. Parts not sent within <code>ttl</code> (default 1 h, at most 72 h) end <code>expired</code>. <code>validity</code> (default 24 h, at most 72 h) is how long the network tries to deliver.</li>
+  </ul>
+
+  <h3>Delivery reports</h3>
+  <ul>
+    <li>With <code>report: true</code> the gateway asks the network for delivery reports and matches them to the sent parts (message reference, recipient, time). It waits until <code>sent_at + validity + 1 h</code>; after that <code>sent</code> is final.</li>
+    <li>The table of awaited reports has 384 entries; when it is full the oldest is dropped (the message stays <code>sent</code>).</li>
+  </ul>
+
+  <h3>Limits and cost protection</h3>
+  <ul>
+    <li>The number must start with an allowed prefix; under +420 only ordinary geographic and mobile numbers pass (not 700 – personal numbers), others only as explicit exceptions (see <a href="#webui">Cost protection</a>). Refused: 422 <code>number_not_allowed</code>, nothing is queued.</li>
+    <li>The limits count <b>parts</b> per hour and per day, globally and per key. Counted are the parts sent in the current hour / day (also <code>unknown</code> – it may have been billed), the parts still queued, and the new message. Over the limit: 429 <code>limit_exceeded</code> with <code>Retry-After</code> until the next hour / day (UTC).</li>
+    <li><b>Without a valid clock</b> (neither NTP nor the mobile network's time) the counters do not roll over: once a limit is reached, <code>POST /sms</code> answers 429 until the time is valid. The counters are persisted; a restart does not clear them.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="doc" id="api">
+<div data-lang="cs" lang="cs">
+  <h2>5. REST API</h2>
+  <p>JSON nad HTTP s prefixem <code>/api/v1</code>. Úplnou referenci všech endpointů, polí a chybových kódů obsahuje soubor <code>docs/openapi.yaml</code> (OpenAPI 3.1), který je součástí zdrojových kódů firmwaru; tato kapitola je jeho shrnutím. API se nikdy neposkytuje klientům přístupového bodu brány.</p>
+
+  <h3>Autentizace a oprávnění</h3>
+  <p>Token (<code>sgw_</code> + 32 hexadecimálních číslic, 128 náhodných bitů) vznikne na stránce API keys a zobrazí se jednou. Posílá se v každém požadavku:</p>
+  <pre><code>Authorization: Bearer sgw_0123456789abcdef0123456789abcdef</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Oprávnění</th><th>Povoluje</th></tr></thead>
+    <tbody>
+      <tr><td><code>send</code></td><td><code>POST /sms</code>, <code>POST /sms/{id}/cancel</code></td></tr>
+      <tr><td><code>read</code></td><td><code>GET /status</code>, <code>/sms</code>, <code>/sms/active</code>, <code>/sms/{id}</code>, <code>/inbox</code>, <code>/inbox/{id}</code>, <code>POST /inbox/ack</code></td></tr>
+      <tr><td><code>admin</code></td><td>vše</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Zneplatněný klíč se odmítne okamžitě. Ztracený token nelze znovu zobrazit: klíč zneplatněte a vytvořte nový.</li>
+    <li><code>key_id</code> u zpráv je slot klíče (0–3); slot se po zneplatnění znovu použije.</li>
+    <li>Požadavky bez platného tokenu dostanou 401 a sdílejí jeden globální rozpočet (10 najednou, pak jeden za 2 s); nad něj 429 s <code>Retry-After</code>. Požadavek s platným tokenem na tento rozpočet nikdy nečeká.</li>
+    <li>Limity odesílání pro klíč (části za hodinu / den) se nastavují u klíče; globální na stránce Cost protection.</li>
+    <li>Nová TCP spojení jsou omezena na 40 za sekundu celkem a 30 za sekundu z jedné adresy (nárazově 80 / 60); spojení nad limit se hned ukončí. Klienti za jednou proxy sdílejí její limit.</li>
+  </ul>
+
+  <h3>Endpointy</h3>
+  <p>Cesty jsou relativní k <code>/api/v1</code> (např. <code>GET /api/v1/healthz</code>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Metoda a cesta</th><th>Oprávnění</th><th>Účel</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /healthz</code></td><td>žádné</td><td>200 <code>{"status":"ok"}</code>, když úložiště zpráv funguje; 503 během obnovy po startu nebo při chybě úložiště. Modem do toho nepatří.</td></tr>
+      <tr><td><code>GET /status</code></td><td>read</td><td>firmware, <code>api_version</code>, <code>instance_id</code>, čas, modem, fronty, úložiště, alarmy, stav webhooku a e-mailu, paměť, čítače</td></tr>
+      <tr><td><code>POST /sms</code></td><td>send</td><td>zařadí zprávu (202 až po trvalém uložení)</td></tr>
+      <tr><td><code>GET /sms</code></td><td>read</td><td>log odeslaných v pořadí archivace; <code>cursor</code> (= <code>next_cursor</code> předchozí stránky), <code>limit</code>, <code>ref</code>; <code>from</code> / <code>to</code> = časové okno vytvoření zprávy (ISO-8601 s <code>Z</code> nebo posunem, nebo datum = 00:00 UTC; <code>from</code> včetně, <code>to</code> bez)</td></tr>
+      <tr><td><code>GET /sms/active</code></td><td>read</td><td>fronta a části čekající na doručenky</td></tr>
+      <tr><td><code>GET /sms/{id}</code></td><td>read</td><td>jedna odeslaná zpráva se všemi částmi</td></tr>
+      <tr><td><code>POST /sms/{id}/cancel</code></td><td>send</td><td>zruší části, které ještě čekají</td></tr>
+      <tr><td><code>GET /inbox</code></td><td>read</td><td>přijaté zprávy od nejstarší podle id; <code>since_id</code>, <code>limit</code>, <code>unacked=1</code></td></tr>
+      <tr><td><code>GET /inbox/{id}</code></td><td>read</td><td>jedna přijatá zpráva; <code>raw=1</code> vrátí uložená TPDU (hex) místo textu</td></tr>
+      <tr><td><code>POST /inbox/ack</code></td><td>read</td><td>potvrdí přijaté zprávy (<code>{"ids":[...]}</code>, nejvýš 50)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Stránkování: <code>limit</code> 1–50 (výchozí 20), stránka nejvýš 8 kB – může skončit dřív s <code>has_more: true</code>.</p>
+
+  <h3>Odeslání zprávy</h3>
+  <pre><code>curl -si http://gateway.example.com/api/v1/sms \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-4711-sms" \
+  -d '{"to":"+420600000001","text":"Vaše objednávka 4711 je připravena.","report":true,"ref":"order-4711"}'
+
+HTTP/1.1 202 Accepted
+{"id":1234,"status":"queued","parts":1,"encoding":"ucs2"}</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Pole</th><th>Význam</th></tr></thead>
+    <tbody>
+      <tr><td><code>to</code></td><td>mezinárodní číslo (<code>+</code> nebo <code>00</code>, 8–15 číslic; mezery, <code>-</code>, <code>.</code>, <code>(</code>, <code>)</code> se odstraní). Národní a krátká čísla se neposílají.</td></tr>
+      <tr><td><code>text</code></td><td>UTF-8. Nejvýš 10 částí: 1 530 septetů GSM-7 (znak rozšířené tabulky jako <code>€ [ ] { } ~ ^ \ |</code> zabírá dva) nebo 670 jednotek UCS-2. Delší: 422 <code>text_too_long</code>.</td></tr>
+      <tr><td><code>encoding</code></td><td><code>auto</code> (výchozí: GSM-7, pokud to jde, jinak UCS-2), <code>gsm7</code>, <code>ucs2</code></td></tr>
+      <tr><td><code>report</code></td><td>žádat doručenky (výchozí <code>false</code>)</td></tr>
+      <tr><td><code>validity</code></td><td>sekundy 60–259 200, výchozí 86 400 (24 h): jak dlouho doručuje síť</td></tr>
+      <tr><td><code>ttl</code></td><td>sekundy 60–259 200, výchozí 3 600 (1 h): neodeslané části potom vyprší</td></tr>
+      <tr><td><code>priority</code></td><td><code>high</code> nebo <code>normal</code> (výchozí)</td></tr>
+      <tr><td><code>ref</code></td><td>vlastní reference klienta (nejvýš 64 bajtů), filtr v logu odeslaných</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>202 znamená uloženo</b>: zpráva i záznam ve frontě jsou na flash dřív, než přijde odpověď; výpadek napájení po 202 ji neztratí. Odpověď 4xx / 5xx znamená, že se nic nezařadilo.</li>
+    <li><code>encoding: "gsm7"</code> s textem, který GSM-7 neumí zapsat: 422 <code>not_gsm7</code>.</li>
+    <li>Neznámá pole, pole uvedené dvakrát, špatné typy: 400. Tělo nejvýš 4 096 bajtů (413) a <code>Content-Type: application/json</code> (415).</li>
+    <li>Modem může být nedostupný (bez sítě, bez SIM): zpráva se přesto zařadí a čeká; stav modemu ukáže <code>/status</code>.</li>
+  </ul>
+
+  <h3>Idempotence – opakování bez duplikátů</h3>
+  <ul>
+    <li>Posílejte s každým <code>POST /sms</code> hlavičku <code>Idempotency-Key</code> (1–64 tisknutelných znaků ASCII, jedinečná pro zprávu, např. id objednávky).</li>
+    <li>Stejný klíč se stejným požadavkem do 24 hodin vrátí původní odpověď 202 s hlavičkou <code>Idempotent-Replayed: true</code>; nic nového se nezařadí. Stejný klíč s <b>jiným</b> požadavkem: 422 <code>idempotency_conflict</code>.</li>
+    <li>Klíče patří API klíči, který je použil. Požadavky se porovnávají po normalizaci (zápis čísla, pořadí polí, výchozí hodnoty). Brána si pamatuje posledních 500 zpráv s klíčem.</li>
+    <li>Zprávu ve stavu <code>unknown</code> brána znovu neodešle. Chcete-li to zkusit znovu, pošlete nový požadavek s <b>novým</b> klíčem – a jen pokud je duplikát přijatelný.</li>
+  </ul>
+
+  <h3>Stavy zpráv</h3>
+  <div class="tbl"><table>
+    <thead><tr><th><code>status</code></th><th>Konečný</th><th>Význam</th></tr></thead>
+    <tbody>
+      <tr><td><code>canceled</code></td><td>ano</td><td>zrušeno dřív, než se cokoli odeslalo</td></tr>
+      <tr><td><code>sending</code></td><td>ne</td><td>část se odesílá, nebo jsou některé části odeslané a jiné čekají</td></tr>
+      <tr><td><code>queued</code></td><td>ne</td><td>nic neodesláno, čeká se</td></tr>
+      <tr><td><code>unknown</code></td><td>ano</td><td>nic potvrzeně neodesláno a výsledek části není znám – mohla, nebo nemusela odejít; nikdy se neodesílá znovu</td></tr>
+      <tr><td><code>failed</code> / <code>expired</code></td><td>ano</td><td>nic neodesláno: síť trvale odmítla / uplynul <code>ttl</code></td></tr>
+      <tr><td><code>partially_sent</code></td><td>ano</td><td>některé části odeslány, zbytek ne</td></tr>
+      <tr><td><code>undelivered</code></td><td>ano</td><td>vše odesláno, doručenka hlásí nedoručení části</td></tr>
+      <tr><td><code>delivered</code></td><td>ano</td><td>vše odesláno a doručeno</td></tr>
+      <tr><td><code>sent</code></td><td>ano / ne</td><td>vše odesláno; konečný bez <code>report</code> nebo po uplynutí lhůty pro doručenky</td></tr>
+    </tbody>
+  </table></div>
+  <p>Zpráva má mimo jiné <code>id</code>, <code>to</code>, <code>status</code>, <code>final</code>, <code>created_at</code> (<code>null</code> bez platného času), <code>key_id</code> (slot klíče, <code>null</code> pro zprávy brány a stránky Send test SMS), <code>ref</code> a pole <code>parts</code>. U každé části: <code>state</code> (<code>queued</code>, <code>sending</code>, <code>sent</code>, <code>failed</code>, <code>expired</code>, <code>unknown</code>, <code>skipped</code>, <code>canceled</code>), <code>attempts</code>, <code>mr</code> (reference sítě), <code>sent_at</code>, <code>report</code> (<code>none</code>, <code>awaiting</code>, <code>delivered</code>, <code>pending</code>, <code>failed</code>, <code>dropped</code>), <code>report_status</code> a <code>error_code</code>. Po alarmu poškození úložiště (<code>storage.corrupt</code> / <code>storage.state_lost</code>) označí brána všechny části, které ještě nebyly v konečném stavu, jako <code>unknown</code> – pak to může znamenat i „nikdy neodesláno“; nikdy to neznamená „odesláno dvakrát“.</p>
+  <p><code>POST /sms/{id}/cancel</code> vrátí 200 <code>{"id":…, "status":"canceled"|"partially_sent", "canceled_parts":n}</code>; 409, když se část právě odesílá nebo už nic nečeká.</p>
+
+  <h3>Příjem: čtení schránky a potvrzování</h3>
+  <pre><code>since = &lt;poslední zpracované id, na začátku 0&gt;
+opakovat:
+    page = GET /api/v1/inbox?since_id={since}&amp;limit=50
+    pro m v page.messages:              # od nejstarší
+        zpracuj(m)                      # idempotentně: doručení alespoň jednou
+        ack.append(m.id)
+    POST /api/v1/inbox/ack {"ids": ack} # nejvýš 50 v jednom volání
+    since = page.next_since_id
+    pokud není page.has_more: počkej (interval dotazování)</code></pre>
+  <ul>
+    <li><code>since</code> ukládejte až po úspěšném potvrzení; po pádu se zpráva může objevit znovu – deduplikujte podle <code>instance_id</code> + <code>id</code>.</li>
+    <li>Jednodušší alternativa: <code>GET /inbox?unacked=1</code> vrací jen nepotvrzené zprávy.</li>
+    <li>Potvrzení id, které už neexistuje, se ignoruje. Odpověď: <code>{"acked": n}</code> (zprávy, které předtím potvrzené nebyly).</li>
+    <li>Zpráva obsahuje <code>from</code>, <code>received_at</code> (čas brány, UTC), <code>scts</code> (časové razítko sítě s posunem odesílatele), <code>time_valid</code>, <code>encoding</code>, <code>parts</code>, <code>total</code> (ohlášený počet částí u vícedílné zprávy), <code>complete</code>, <code>acked</code> a <code>text</code> (nebo <code>data</code> u binární zprávy).</li>
+  </ul>
+  <pre><code>{"messages":[{"id":1201,"from":"+420600000002","received_at":"2026-11-24T12:00:58Z",
+  "time_valid":true,"scts":"2026-11-24T13:00:55+01:00","encoding":"ucs2",
+  "parts":1,"complete":true,"acked":false,"text":"Dobrý den"}],
+ "has_more":false,"next_since_id":1201}</code></pre>
+
+  <h3>Chybové kódy</h3>
+  <p>Každá chyba má tvar <code>{"error":{"code":"...","message":"..."}}</code>. Programujte proti <code>code</code> (stabilní); <code>message</code> je pro lidi.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>HTTP</th><th><code>code</code></th><th>Kdy / co dělat</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td><code>invalid_json</code>, <code>invalid_request</code>, <code>invalid_parameter</code>, <code>invalid_cursor</code>, <code>invalid_idempotency_key</code></td><td>neplatný JSON, chybějící / neznámé pole, špatný parametr, cizí kurzor, špatná hlavička</td></tr>
+      <tr><td>401</td><td><code>unauthorized</code></td><td>chybí / neznámý / zneplatněný token</td></tr>
+      <tr><td>403</td><td><code>forbidden</code></td><td>klíč nemá oprávnění, nebo je klient na přístupovém bodu brány</td></tr>
+      <tr><td>404</td><td><code>not_found</code></td><td>zpráva neexistuje (nebo ji odstranila retence)</td></tr>
+      <tr><td>405</td><td><code>method_not_allowed</code></td><td>viz hlavička <code>Allow</code></td></tr>
+      <tr><td>409</td><td><code>conflict</code></td><td>zrušení: část se odesílá nebo nic nečeká</td></tr>
+      <tr><td>413</td><td><code>payload_too_large</code></td><td>tělo nad 4 096 bajtů</td></tr>
+      <tr><td>415</td><td><code>unsupported_media_type</code></td><td>tělo není <code>application/json</code></td></tr>
+      <tr><td>422</td><td><code>invalid_number</code>, <code>number_not_allowed</code>, <code>invalid_text</code>, <code>text_too_long</code>, <code>not_gsm7</code>, <code>idempotency_conflict</code></td><td>požadavek je správně utvořený, ale nedá se odeslat</td></tr>
+      <tr><td>429</td><td><code>rate_limited</code></td><td>příliš mnoho neplatných tokenů (globálně) – počkat <code>Retry-After</code></td></tr>
+      <tr><td>429</td><td><code>limit_exceeded</code></td><td>limit odesílání – počkat <code>Retry-After</code> nebo zvýšit limit</td></tr>
+      <tr><td>503</td><td><code>busy</code>, <code>timeout</code>, <code>queue_full</code>, <code>not_ready</code>, <code>maintenance</code>, <code>storage_error</code>, <code>low_memory</code></td><td>všechny úlohy (joby) jsou obsazené, úložiště nezahájilo úlohu do 5 s (nic se nezapsalo), fronta je plná (150), úložiště se po startu obnovuje, probíhá nahrávání firmwaru, chyba úložiště, málo paměti – opakovat po <code>Retry-After</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Každá odpověď 429 a 503 nese <code>Retry-After</code> (sekundy). <code>POST /sms</code> opakujte jen se stejným <code>Idempotency-Key</code>.</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>5. REST API</h2>
+  <p>JSON over HTTP under the prefix <code>/api/v1</code>. The full reference of every endpoint, field and error code is the file <code>docs/openapi.yaml</code> (OpenAPI 3.1) that comes with the firmware's source code; this chapter summarises it. The API is never served to clients of the gateway's access point.</p>
+
+  <h3>Authentication and scopes</h3>
+  <p>A token (<code>sgw_</code> + 32 hex digits, 128 random bits) is created on the API keys page and shown once. Send it with every request:</p>
+  <pre><code>Authorization: Bearer sgw_0123456789abcdef0123456789abcdef</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Scope</th><th>Allows</th></tr></thead>
+    <tbody>
+      <tr><td><code>send</code></td><td><code>POST /sms</code>, <code>POST /sms/{id}/cancel</code></td></tr>
+      <tr><td><code>read</code></td><td><code>GET /status</code>, <code>/sms</code>, <code>/sms/active</code>, <code>/sms/{id}</code>, <code>/inbox</code>, <code>/inbox/{id}</code>, <code>POST /inbox/ack</code></td></tr>
+      <tr><td><code>admin</code></td><td>everything</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>A revoked key is refused at once. A lost token cannot be shown again: revoke the key and create a new one.</li>
+    <li><code>key_id</code> of a message is the key's slot (0–3); a slot is reused after a revocation.</li>
+    <li>Requests without a valid token get 401 and share one global budget (10 in a burst, then one every 2 s); beyond it 429 with <code>Retry-After</code>. A request with a valid token never waits for this budget.</li>
+    <li>Per-key sending limits (parts per hour / day) are set at the key; the global ones on the Cost protection page.</li>
+    <li>New TCP connections are limited to 40 a second in all and 30 a second from one address (bursts of 80 / 60); a connection over the limit is reset at once. Clients behind one proxy share its limit.</li>
+  </ul>
+
+  <h3>Endpoints</h3>
+  <p>Paths are relative to <code>/api/v1</code> (e.g. <code>GET /api/v1/healthz</code>).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Method and path</th><th>Scope</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /healthz</code></td><td>none</td><td>200 <code>{"status":"ok"}</code> while the message store works; 503 while it is rebuilt after a start or on a storage error. The modem is not part of it.</td></tr>
+      <tr><td><code>GET /status</code></td><td>read</td><td>firmware, <code>api_version</code>, <code>instance_id</code>, clock, modem, queues, storage, alarms, webhook and e-mail state, heap, counters</td></tr>
+      <tr><td><code>POST /sms</code></td><td>send</td><td>queue a message (202 only after it is stored durably)</td></tr>
+      <tr><td><code>GET /sms</code></td><td>read</td><td>the sent log in archive order; <code>cursor</code> (= <code>next_cursor</code> of the previous page), <code>limit</code>, <code>ref</code>; <code>from</code> / <code>to</code> = a time window on the message's creation time (ISO-8601 with <code>Z</code> or an offset, or a date = 00:00 UTC; <code>from</code> inclusive, <code>to</code> exclusive)</td></tr>
+      <tr><td><code>GET /sms/active</code></td><td>read</td><td>the queue and the parts waiting for reports</td></tr>
+      <tr><td><code>GET /sms/{id}</code></td><td>read</td><td>one outgoing message with all its parts</td></tr>
+      <tr><td><code>POST /sms/{id}/cancel</code></td><td>send</td><td>cancel the parts still queued</td></tr>
+      <tr><td><code>GET /inbox</code></td><td>read</td><td>received messages, oldest first, by id; <code>since_id</code>, <code>limit</code>, <code>unacked=1</code></td></tr>
+      <tr><td><code>GET /inbox/{id}</code></td><td>read</td><td>one received message; <code>raw=1</code> returns the stored TPDUs (hex) instead of the text</td></tr>
+      <tr><td><code>POST /inbox/ack</code></td><td>read</td><td>acknowledge received messages (<code>{"ids":[...]}</code>, at most 50)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Paging: <code>limit</code> 1–50 (default 20), a page is at most 8 kB – it can end earlier with <code>has_more: true</code>.</p>
+
+  <h3>Sending a message</h3>
+  <pre><code>curl -si http://gateway.example.com/api/v1/sms \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: order-4711-sms" \
+  -d '{"to":"+420600000001","text":"Your order 4711 is ready.","report":true,"ref":"order-4711"}'
+
+HTTP/1.1 202 Accepted
+{"id":1234,"status":"queued","parts":1,"encoding":"gsm7"}</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>to</code></td><td>an international number (<code>+</code> or <code>00</code>, 8–15 digits; spaces, <code>-</code>, <code>.</code>, <code>(</code>, <code>)</code> are removed). National and short numbers are not sent.</td></tr>
+      <tr><td><code>text</code></td><td>UTF-8. At most 10 parts: 1,530 GSM-7 septets (an extension character such as <code>€ [ ] { } ~ ^ \ |</code> takes two) or 670 UCS-2 units. Longer: 422 <code>text_too_long</code>.</td></tr>
+      <tr><td><code>encoding</code></td><td><code>auto</code> (default: GSM-7 when possible, else UCS-2), <code>gsm7</code>, <code>ucs2</code></td></tr>
+      <tr><td><code>report</code></td><td>ask for delivery reports (default <code>false</code>)</td></tr>
+      <tr><td><code>validity</code></td><td>seconds 60–259,200, default 86,400 (24 h): how long the network tries to deliver</td></tr>
+      <tr><td><code>ttl</code></td><td>seconds 60–259,200, default 3,600 (1 h): parts not sent by then expire</td></tr>
+      <tr><td><code>priority</code></td><td><code>high</code> or <code>normal</code> (default)</td></tr>
+      <tr><td><code>ref</code></td><td>the client's own reference (at most 64 bytes), a filter of the sent log</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>202 means stored</b>: the message and its queue record are on flash before the answer; a power cut after a 202 never loses it. A 4xx / 5xx answer means nothing was queued.</li>
+    <li><code>encoding: "gsm7"</code> with a text GSM-7 cannot write: 422 <code>not_gsm7</code>.</li>
+    <li>Unknown fields, a field given twice, wrong types: 400. The body is at most 4,096 bytes (413) and must be <code>Content-Type: application/json</code> (415).</li>
+    <li>The modem may be down (no network, no SIM): the message is queued all the same and waits; <code>/status</code> shows the modem state.</li>
+  </ul>
+
+  <h3>Idempotency – retry without duplicates</h3>
+  <ul>
+    <li>Send an <code>Idempotency-Key</code> header (1–64 printable ASCII characters, unique per message, e.g. an order id) with every <code>POST /sms</code>.</li>
+    <li>The same key with the same request within 24 hours returns the original 202 answer with the header <code>Idempotent-Replayed: true</code>; nothing new is queued. The same key with a <b>different</b> request: 422 <code>idempotency_conflict</code>.</li>
+    <li>Keys belong to the API key that used them. Requests are compared after normalisation (number notation, field order, defaults). The gateway remembers the last 500 keyed messages.</li>
+    <li>The gateway never sends a message in state <code>unknown</code> again. To try again, send a new request with a <b>new</b> key – and only when a duplicate is acceptable.</li>
+  </ul>
+
+  <h3>Message states</h3>
+  <div class="tbl"><table>
+    <thead><tr><th><code>status</code></th><th>Final</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>canceled</code></td><td>yes</td><td>cancelled before anything was sent</td></tr>
+      <tr><td><code>sending</code></td><td>no</td><td>a part is being sent, or some parts are sent and others still queued</td></tr>
+      <tr><td><code>queued</code></td><td>no</td><td>nothing sent yet, waiting</td></tr>
+      <tr><td><code>unknown</code></td><td>yes</td><td>nothing confirmed sent and a part's outcome is unknown – it may or may not have been sent; never sent again</td></tr>
+      <tr><td><code>failed</code> / <code>expired</code></td><td>yes</td><td>nothing sent: the network refused it permanently / the <code>ttl</code> passed</td></tr>
+      <tr><td><code>partially_sent</code></td><td>yes</td><td>some parts sent, the rest not</td></tr>
+      <tr><td><code>undelivered</code></td><td>yes</td><td>all parts sent, a report says a part could not be delivered</td></tr>
+      <tr><td><code>delivered</code></td><td>yes</td><td>all parts sent and delivered</td></tr>
+      <tr><td><code>sent</code></td><td>yes / no</td><td>all parts sent; final without <code>report</code>, or once the report deadline passed</td></tr>
+    </tbody>
+  </table></div>
+  <p>A message has, among others, <code>id</code>, <code>to</code>, <code>status</code>, <code>final</code>, <code>created_at</code> (<code>null</code> without a valid clock), <code>key_id</code> (the key slot, <code>null</code> for the gateway's own messages and the Send test SMS page), <code>ref</code> and the array <code>parts</code>. Per part: <code>state</code> (<code>queued</code>, <code>sending</code>, <code>sent</code>, <code>failed</code>, <code>expired</code>, <code>unknown</code>, <code>skipped</code>, <code>canceled</code>), <code>attempts</code>, <code>mr</code> (the network's reference), <code>sent_at</code>, <code>report</code> (<code>none</code>, <code>awaiting</code>, <code>delivered</code>, <code>pending</code>, <code>failed</code>, <code>dropped</code>), <code>report_status</code> and <code>error_code</code>. After a storage damage alarm (<code>storage.corrupt</code> / <code>storage.state_lost</code>) the gateway marks every part that was not final as <code>unknown</code> – it can then also mean "never sent"; it never means "sent twice".</p>
+  <p><code>POST /sms/{id}/cancel</code> returns 200 <code>{"id":…, "status":"canceled"|"partially_sent", "canceled_parts":n}</code>; 409 while a part is being sent or when nothing is queued any more.</p>
+
+  <h3>Receiving: poll the inbox, then acknowledge</h3>
+  <pre><code>since = &lt;last id you processed, 0 at the start&gt;
+loop:
+    page = GET /api/v1/inbox?since_id={since}&amp;limit=50
+    for m in page.messages:             # oldest first
+        process(m)                      # idempotently: delivery is at least once
+        ack.append(m.id)
+    POST /api/v1/inbox/ack {"ids": ack} # at most 50 per call
+    since = page.next_since_id
+    if not page.has_more: sleep(poll interval)</code></pre>
+  <ul>
+    <li>Persist <code>since</code> only after the acknowledgement succeeded; after a crash you may see a message again – deduplicate by <code>instance_id</code> + <code>id</code>.</li>
+    <li>A simpler alternative: <code>GET /inbox?unacked=1</code> lists only the messages not acknowledged yet.</li>
+    <li>Acknowledging an id that no longer exists is ignored. Answer: <code>{"acked": n}</code> (messages that were not acknowledged before).</li>
+    <li>A message has <code>from</code>, <code>received_at</code> (the gateway's clock, UTC), <code>scts</code> (the network's time stamp with the sender's offset), <code>time_valid</code>, <code>encoding</code>, <code>parts</code>, <code>total</code> (the parts a multi-part sender announced), <code>complete</code>, <code>acked</code> and <code>text</code> (or <code>data</code> for a binary message).</li>
+  </ul>
+  <pre><code>{"messages":[{"id":1201,"from":"+420600000002","received_at":"2026-11-24T12:00:58Z",
+  "time_valid":true,"scts":"2026-11-24T13:00:55+01:00","encoding":"gsm7",
+  "parts":1,"complete":true,"acked":false,"text":"Hello"}],
+ "has_more":false,"next_since_id":1201}</code></pre>
+
+  <h3>Error codes</h3>
+  <p>Every error is <code>{"error":{"code":"...","message":"..."}}</code>. Program against <code>code</code> (stable); <code>message</code> is for people.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>HTTP</th><th><code>code</code></th><th>When / what to do</th></tr></thead>
+    <tbody>
+      <tr><td>400</td><td><code>invalid_json</code>, <code>invalid_request</code>, <code>invalid_parameter</code>, <code>invalid_cursor</code>, <code>invalid_idempotency_key</code></td><td>invalid JSON, a missing / unknown field, a bad parameter, a foreign cursor, a bad header</td></tr>
+      <tr><td>401</td><td><code>unauthorized</code></td><td>no / unknown / revoked token</td></tr>
+      <tr><td>403</td><td><code>forbidden</code></td><td>the key lacks the scope, or the client is on the gateway's access point</td></tr>
+      <tr><td>404</td><td><code>not_found</code></td><td>no such message (or removed by retention)</td></tr>
+      <tr><td>405</td><td><code>method_not_allowed</code></td><td>see the <code>Allow</code> header</td></tr>
+      <tr><td>409</td><td><code>conflict</code></td><td>cancel: a part is being sent, or nothing is queued any more</td></tr>
+      <tr><td>413</td><td><code>payload_too_large</code></td><td>body over 4,096 bytes</td></tr>
+      <tr><td>415</td><td><code>unsupported_media_type</code></td><td>a body that is not <code>application/json</code></td></tr>
+      <tr><td>422</td><td><code>invalid_number</code>, <code>number_not_allowed</code>, <code>invalid_text</code>, <code>text_too_long</code>, <code>not_gsm7</code>, <code>idempotency_conflict</code></td><td>the request is well-formed but cannot be sent</td></tr>
+      <tr><td>429</td><td><code>rate_limited</code></td><td>too many invalid tokens (global) – wait <code>Retry-After</code></td></tr>
+      <tr><td>429</td><td><code>limit_exceeded</code></td><td>a sending limit – wait <code>Retry-After</code> or raise the limit</td></tr>
+      <tr><td>503</td><td><code>busy</code>, <code>timeout</code>, <code>queue_full</code>, <code>not_ready</code>, <code>maintenance</code>, <code>storage_error</code>, <code>low_memory</code></td><td>the jobs are in use, the store did not start the job within 5 s (nothing was written), the queue is full (150), rebuilding after a start, a firmware upload is running, a storage error, low memory – retry after <code>Retry-After</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Every 429 and 503 carries <code>Retry-After</code> (seconds). Retry <code>POST /sms</code> only with the same <code>Idempotency-Key</code>.</p>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="doc" id="notify">
+<div data-lang="cs" lang="cs">
+  <h2>6. Webhook a e-mailová upozornění</h2>
+  <p>Webhook je kanál „push“ vedle API, ne jeho náhrada: potvrzování schránky zůstává výslovné a úplná data jsou vždy v API. Oba kanály se nastavují na stránce Notifications a jejich nastavení je uloženo na oddílu úložiště.</p>
+
+  <h3>Typy událostí</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Událost</th><th>Obsah <code>data</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>sms.received</code></td><td>objekt jako v <code>GET /inbox/{id}</code></td></tr>
+      <tr><td><code>sms.status</code></td><td>objekt jako v <code>GET /sms/{id}</code> bez textu; stav v okamžiku doručení události</td></tr>
+      <tr><td><code>modem.down</code>, <code>modem.up</code>, <code>sim.error</code></td><td><code>modem</code> (stav, <code>can_send</code>, SIM, operátor); <code>modem.down</code> se pošle, když modem 60 s nemůže odesílat (pokud od startu ještě neběžel, po 5 minutách); vypnutý modem ani nahrávání firmwaru se za výpadek nepovažují</td></tr>
+      <tr><td><code>storage.full</code></td><td><code>reason</code> (<code>partition</code> = oddíl zaplněn aspoň z 90 %, <code>write_error</code>), <code>partition_used_pct</code>, <code>storage_error</code></td></tr>
+      <tr><td><code>storage.modem_full</code></td><td><code>modem_storage</code> obsazeno / celkem</td></tr>
+      <tr><td><code>queue.full</code></td><td><code>outbox</code>, <code>capacity</code></td></tr>
+      <tr><td><code>heartbeat</code>, <code>test</code></td><td><code>uptime_s</code>, <code>backlog</code>, <code>modem</code>; <code>event_id</code> 0, nikdy se neopakují</td></tr>
+    </tbody>
+  </table></div>
+  <p>Zpráva, kterou úložiště už nemá, přijde jako <code>{"id": n, "evicted": true}</code>.</p>
+
+  <h3>Nastavení webhooku</h3>
+  <dl class="set">
+    <dt>Enabled</dt><dd>Zapíná kanál; ve výchozím stavu vypnuto. Zapnout jde jen s platným secret.</dd>
+    <dt>URL</dt><dd><code>https://host[:port]/cesta</code> nebo <code>http://…</code> (jméno hostitele nebo IPv4, ne IPv6), nejvýš 160 znaků. Jméno a heslo v URL (<code>user:heslo@</code>) se odmítnou – k ověření slouží secret nebo vlastní hlavička. Přesměrování se nesledují (3xx = neúspěch); jen <code>POST</code>.</dd>
+    <dt>TLS verification</dt><dd>viz Režimy TLS níže.</dd>
+    <dt>Extra request headers</dt><dd>Nejvýš 4 hlavičky, celkem 256 bajtů (jméno do 32 znaků, hodnota do 128), např. <code>Authorization</code>. Hodnoty se už nikdy nezobrazí ani nezapíší do logu; prázdná hodnota ponechá uloženou (jen pro stejné jméno a stejný cíl – po změně schématu, hostitele nebo portu URL se musí zadat znovu). Hlavičky, které nastavuje brána nebo které mění rámování (<code>Host</code>, <code>Content-Length</code>, <code>Content-Type</code>, <code>X-Signature</code>, <code>X-Timestamp</code> …), se odmítnou. Pověření s <code>http://</code> stránka označí varováním.</dd>
+    <dt>Události</dt><dd><code>sms.received</code>, <code>sms.status</code>, systémové. Výchozí: všechny.</dd>
+    <dt>Heartbeat</dt><dd>Každých N minut (0 = vypnuto, nejvýš 1 440), pokud mezitím nic jiného nebylo doručeno.</dd>
+    <dt>Secret</dt><dd>16–64 tisknutelných znaků ASCII bez mezer. <i>Generate a new secret</i> vytvoří <code>whsec_</code> + 40 hex číslic a zobrazí ho jednou. Prázdné pole ponechá uložený.</dd>
+    <dt>Send a test event</dt><dd>Pošle událost typu <code>test</code> a ukáže výsledek.</dd>
+  </dl>
+
+  <h3>Požadavek a podpis</h3>
+  <pre><code>POST /hook HTTP/1.1
+Host: receiver.example.com
+User-Agent: sms-gateway/1.0.0
+Content-Type: application/json
+Content-Length: …
+X-Timestamp: 1795521660
+X-Signature: 3f0c…e9   (64 hex číslic)
+Connection: close
+
+{"gateway":{"instance_id":"0123456789abcdef","firmware":"1.0.0"},
+ "sent_at":"2026-11-24T12:01:00Z","time_valid":true,
+ "events":[{"event_id":57,"type":"sms.received","occurred_at":"2026-11-24T12:00:58Z",
+            "data":{"id":1201,"from":"+420600000002", … ,"text":"Dobrý den"}}]}</code></pre>
+  <ul>
+    <li>Nejvýš 20 událostí a 4 kB v jednom požadavku. Jedna větší událost přijde sama se zkráceným textem a <code>"truncated": true</code>; celou zprávu přečtěte přes <code>GET /inbox/{id}</code>.</li>
+    <li><code>X-Signature</code> = HMAC-SHA256 s klíčem secret nad <code>X-Timestamp</code> + <code>"."</code> + surové tělo, malými hex číslicemi. Porovnávejte v konstantním čase a odmítejte stará časová razítka. Bez platného času posílá brána <code>X-Timestamp: 0</code> a <code>X-Time-Valid: false</code>; proti opakování pak chrání jen <code>event_id</code>. Vlastní hlavičky do podpisu nepatří.</li>
+  </ul>
+  <pre><code>import hashlib, hmac, time
+
+def verify(secret: bytes, headers, body: bytes, max_age=300) -&gt; bool:
+    ts = headers.get("X-Timestamp", "")
+    sig = headers.get("X-Signature", "")
+    want = hmac.new(secret, ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(want, sig):
+        return False
+    if headers.get("X-Time-Valid") == "false":
+        return True          # brána bez času: spolehnout se na event_id
+    return abs(time.time() - int(ts)) &lt;= max_age</code></pre>
+
+  <h3>Režimy TLS</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Režim</th><th>Ověření</th></tr></thead>
+    <tbody>
+      <tr><td>Certificate bundle (výchozí)</td><td>řetězec musí končit u jedné z asi 200 veřejných CA vestavěných ve firmwaru a certifikát musí obsahovat hostitele z URL (DNS jméno, u IP adresy iPAddress subjectAltName)</td></tr>
+      <tr><td>Own CA</td><td>nahraná CA (PEM, kořen a nejvýš jeden mezilehlý certifikát, nejvýš 4 096 bajtů; zkontroluje se při nahrání); jméno hostitele se kontroluje</td></tr>
+      <tr><td>Certificate fingerprint (pinning)</td><td>SHA-256 certifikátu serveru přes celé DER (to, co vypíše <code>openssl x509 -noout -fingerprint -sha256</code>; s dvojtečkami i bez). Řetězec, jméno ani data se nekontrolují; při obnově certifikátu se musí otisk aktualizovat.</td></tr>
+      <tr><td>INSECURE</td><td>žádné ověření – jen při výslovné volbě; stránka ho ukáže červeně, <code>/status</code> hlásí <code>tls_verify: "insecure"</code> a alarm <code>notify.tls_insecure</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>TLS 1.2, SNI (u IP adresy se SNI neposílá), certifikáty RSA i ECDSA. Neúspěšné ověření = neúspěšné doručení; brána nikdy nepřejde z ověřeného režimu na nezabezpečený ani na HTTP.</li>
+    <li><b>Pravidlo hodin</b>: režimy bundle a own CA kontrolují platnost certifikátů, a proto čekají na platný čas (NTP). Do té doby je kanál „held“, nic se nepočítá jako chyba a události čekají. Režimy fingerprint a insecure čas nepotřebují.</li>
+    <li>Najednou běží jedno TLS spojení (webhook a e-mail se střídají) a jen pokud je dost paměti (spojení zabere asi 46 kB a začne jen při zhruba 54 kB volné paměti); jinak doručení počká („held: low memory for TLS“).</li>
+    <li>HTTP: tělo je podepsané, ale nešifrované – jen ve stejné izolované síti nebo k reverzní proxy v ní.</li>
+  </ul>
+
+  <h3>Doručení, opakování a fronta</h3>
+  <ul>
+    <li>Každá odpověď 2xx znamená doručeno. Cokoli jiného (jiný stav, žádná odpověď do 10 s, odmítnuté spojení) se opakuje s exponenciálním odstupem: 10 s, 20 s, … nejvýš 15 minut mezi pokusy. Od dávky, která selhává 24 hodin, brána upustí (<code>given_up</code>).</li>
+    <li><b>Deduplikujte podle <code>gateway.instance_id</code> + <code>event_id</code></b>: ztracená odpověď nebo restart hned po doručení pošle stejné události znovu. Události mohou přijít v jiném pořadí než data v API.</li>
+    <li>Webhook <b>nikdy nepotvrzuje</b> schránku – dál používejte <code>POST /inbox/ack</code>.</li>
+    <li>Fronta pojme 256 událostí a přežije restart. Když je plná, nejstarší události se zahodí (i <code>sms.received</code> – zprávy zůstanou ve schránce; po výpadku si je vyzvedněte z API); počítá se jako <code>dropped</code>.</li>
+    <li>Jméno hostitele v URL překládá DNS klient brány, který může čekat desítky sekund, když DNS server neodpovídá (čekají jen upozornění). Doporučujeme IP adresu.</li>
+    <li>Během běhu přístupového bodu a při nedostatku paměti (pod asi 20 kB) upozornění čekají („held: …“); nic se neztratí ani nepočítá jako chyba.</li>
+  </ul>
+
+  <h3>E-mail</h3>
+  <dl class="set">
+    <dt>Enabled</dt><dd>Zapíná kanál; ve výchozím stavu vypnuto.</dd>
+    <dt>Server a zabezpečení</dt><dd>Jméno nebo IP adresa, port (výchozí 587) a zabezpečení: <b>STARTTLS</b> (výchozí; server, který ho nenabídne, je chyba – nikdy se nepokračuje bez TLS), <b>SMTPS</b> (TLS od prvního bajtu, obvykle 465) nebo <b>Plain SMTP</b> k internímu relay (s varováním). Ověření TLS stejně jako u webhooku (bundle, own CA, fingerprint, insecure) včetně pravidla hodin.</dd>
+    <dt>AUTH</dt><dd>Volitelně jméno a heslo (PLAIN nebo LOGIN podle nabídky serveru po TLS). Heslo se na stránce nezobrazuje; prázdné pole ho ponechá, volba <i>Clear the password</i> ho smaže. Bez TLS by heslo šlo čitelně: vyžaduje volbu <i>Allow AUTH without TLS</i> (výchozí vypnuto).</dd>
+    <dt>EHLO, From, příjemci</dt><dd>EHLO jméno, adresa odesílatele, nejvýš 4 příjemci.</dd>
+    <dt>Události</dt><dd>Výchozí: přijaté zprávy a systémové události (změny stavu odeslaných zpráv lze zapnout).</dd>
+    <dt>Předmět</dt><dd>Šablona s <code>{event}</code>, <code>{from}</code>, <code>{id}</code>, <code>{gateway}</code>; výchozí <code>[SMS gateway] {event} {from}</code>.</dd>
+    <dt>Mails per hour</dt><dd>Nejvýš N e-mailů za hodinu (výchozí 30, 0 = bez limitu). Je to omezení četnosti, ne zpoždění: události nad limit se nepošlou (<code>skipped</code>); další e-mail uvede jejich počet; když po otevření okna není co poslat, přijde jeden souhrnný e-mail. Webhook to neovlivní.</dd>
+    <dt>Obsah</dt><dd><i>Include the SMS text</i> (výchozí ano), <i>The sender's full number</i> (výchozí ano; jinak maskované). Jeden e-mail na událost, UTF-8, hlavičky <code>X-SMS-Gateway-Event</code>, <code>X-SMS-Gateway-Event-Id</code>, <code>Auto-Submitted: auto-generated</code>, bez odkazů.</dd>
+    <dt>Send a test e-mail</dt><dd>Pošle zkušební e-mail a ukáže výsledek.</dd>
+  </dl>
+  <p>Odpovědi 4xx a chyby spojení se opakují s odstupem (jako u webhooku se po 24 h od doručení upustí). 5xx před příjemci (pozdrav, EHLO, AUTH – např. špatné heslo –, MAIL FROM) je problém kanálu: opakuje se také a události čekají. Po 5xx pro samotný e-mail se od něj hned upustí; odmítnutý příjemce se přeskočí.</p>
+
+  <h3>Stav v <code>/status</code></h3>
+  <p>Objekty <code>webhook</code> a <code>smtp</code>: <code>enabled</code>, <code>state</code> (idle, sending, retrying in N s, no network, disabled, held: …), <code>backlog</code>, <code>delivered</code> / <code>failed</code> / <code>given_up</code> od startu, <code>dropped</code>, <code>skipped</code> (e-mail), <code>last_status</code>, <code>last_error</code>, <code>last_success</code>, <code>retry_in_s</code>, <code>transport</code> a <code>tls_verify</code>.</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>6. Webhook and e-mail notifications</h2>
+  <p>The webhook is a push channel next to the API, not a replacement: the inbox acknowledgement stays explicit and the full data is always in the API. Both channels are set on the Notifications page; their settings are kept on the storage partition.</p>
+
+  <h3>Event types</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Event</th><th><code>data</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>sms.received</code></td><td>the object of <code>GET /inbox/{id}</code></td></tr>
+      <tr><td><code>sms.status</code></td><td>the object of <code>GET /sms/{id}</code> without the text; the state at the moment of the delivery</td></tr>
+      <tr><td><code>modem.down</code>, <code>modem.up</code>, <code>sim.error</code></td><td><code>modem</code> (state, <code>can_send</code>, SIM, operator); <code>modem.down</code> is sent when the modem cannot send for 60 s (after 5 minutes if it has not been up since the start); a modem switched off or a firmware upload is not an outage</td></tr>
+      <tr><td><code>storage.full</code></td><td><code>reason</code> (<code>partition</code> = the partition at least 90 % used, <code>write_error</code>), <code>partition_used_pct</code>, <code>storage_error</code></td></tr>
+      <tr><td><code>storage.modem_full</code></td><td><code>modem_storage</code> used / total</td></tr>
+      <tr><td><code>queue.full</code></td><td><code>outbox</code>, <code>capacity</code></td></tr>
+      <tr><td><code>heartbeat</code>, <code>test</code></td><td><code>uptime_s</code>, <code>backlog</code>, <code>modem</code>; <code>event_id</code> 0, never retried</td></tr>
+    </tbody>
+  </table></div>
+  <p>A message the storage no longer holds comes as <code>{"id": n, "evicted": true}</code>.</p>
+
+  <h3>Webhook settings</h3>
+  <dl class="set">
+    <dt>Enabled</dt><dd>Switches the channel on; off by default. It can be switched on only with a valid secret.</dd>
+    <dt>URL</dt><dd><code>https://host[:port]/path</code> or <code>http://…</code> (host name or IPv4, not IPv6), at most 160 characters. A user name and password in the URL (<code>user:password@</code>) are refused – use the secret or an extra header. Redirects are not followed (3xx = failure); <code>POST</code> only.</dd>
+    <dt>TLS verification</dt><dd>see TLS modes below.</dd>
+    <dt>Extra request headers</dt><dd>At most 4 headers, 256 bytes in all (a name of up to 32 characters, a value of up to 128), e.g. <code>Authorization</code>. Values are never shown again nor logged; an empty value keeps the stored one (only for the same name and the same receiver – after a change of the URL's scheme, host or port it must be entered again). Headers the gateway sets or that change the framing (<code>Host</code>, <code>Content-Length</code>, <code>Content-Type</code>, <code>X-Signature</code>, <code>X-Timestamp</code> …) are refused. A credential with <code>http://</code> is warned about on the page.</dd>
+    <dt>Events</dt><dd><code>sms.received</code>, <code>sms.status</code>, system. Default: all.</dd>
+    <dt>Heartbeat</dt><dd>Every N minutes (0 = off, at most 1,440) while nothing else was delivered.</dd>
+    <dt>Secret</dt><dd>16–64 printable ASCII characters without spaces. <i>Generate a new secret</i> makes <code>whsec_</code> + 40 hex digits and shows it once. An empty field keeps the stored one.</dd>
+    <dt>Send a test event</dt><dd>Sends an event of type <code>test</code> and shows the result.</dd>
+  </dl>
+
+  <h3>Request and signature</h3>
+  <pre><code>POST /hook HTTP/1.1
+Host: receiver.example.com
+User-Agent: sms-gateway/1.0.0
+Content-Type: application/json
+Content-Length: …
+X-Timestamp: 1795521660
+X-Signature: 3f0c…e9   (64 hex digits)
+Connection: close
+
+{"gateway":{"instance_id":"0123456789abcdef","firmware":"1.0.0"},
+ "sent_at":"2026-11-24T12:01:00Z","time_valid":true,
+ "events":[{"event_id":57,"type":"sms.received","occurred_at":"2026-11-24T12:00:58Z",
+            "data":{"id":1201,"from":"+420600000002", … ,"text":"Hello"}}]}</code></pre>
+  <ul>
+    <li>At most 20 events and 4 kB per request. A single larger event comes alone with its text cut and <code>"truncated": true</code>; read the full message with <code>GET /inbox/{id}</code>.</li>
+    <li><code>X-Signature</code> = lower-case hex HMAC-SHA256, keyed with the secret, over <code>X-Timestamp</code> + <code>"."</code> + the raw body. Compare in constant time and reject old timestamps. Without a valid clock the gateway sends <code>X-Timestamp: 0</code> and <code>X-Time-Valid: false</code>; then only <code>event_id</code> protects against a replay. Extra headers are not part of the signature.</li>
+  </ul>
+  <pre><code>import hashlib, hmac, time
+
+def verify(secret: bytes, headers, body: bytes, max_age=300) -&gt; bool:
+    ts = headers.get("X-Timestamp", "")
+    sig = headers.get("X-Signature", "")
+    want = hmac.new(secret, ts.encode() + b"." + body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(want, sig):
+        return False
+    if headers.get("X-Time-Valid") == "false":
+        return True          # no clock on the gateway: rely on event_id
+    return abs(time.time() - int(ts)) &lt;= max_age</code></pre>
+
+  <h3>TLS modes</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Mode</th><th>Verification</th></tr></thead>
+    <tbody>
+      <tr><td>Certificate bundle (default)</td><td>the chain must end at one of about 200 public CAs built into the firmware, and the certificate must name the URL's host (DNS name; for an IP address an iPAddress subjectAltName)</td></tr>
+      <tr><td>Own CA</td><td>an uploaded CA (PEM, a root and at most one intermediate, at most 4,096 bytes; checked when uploaded); the host name is checked</td></tr>
+      <tr><td>Certificate fingerprint (pinning)</td><td>the SHA-256 of the server's certificate over its whole DER (what <code>openssl x509 -noout -fingerprint -sha256</code> prints; with or without colons). The chain, host name and dates are not checked; the fingerprint must be updated when the certificate is renewed.</td></tr>
+      <tr><td>INSECURE</td><td>no verification at all – only when chosen explicitly; the page shows it in red, <code>/status</code> reports <code>tls_verify: "insecure"</code> and the alarm <code>notify.tls_insecure</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>TLS 1.2, SNI (not sent for an IP address), RSA and ECDSA certificates. A failed verification is a failed delivery; the gateway never falls back from a verified mode to insecure, nor to HTTP.</li>
+    <li><b>Clock rule</b>: the bundle and own-CA modes check the certificates' validity dates and so wait for a valid clock (NTP). Until then the channel is "held", nothing counts as failed and the events wait. The fingerprint and insecure modes do not need the clock.</li>
+    <li>One TLS session at a time (the webhook and the e-mail take turns), and only when there is enough memory (a session takes about 46 kB and starts only with about 54 kB free); otherwise the delivery waits ("held: low memory for TLS").</li>
+    <li>HTTP: the body is signed but not encrypted – only in the same isolated network, or to a reverse proxy there.</li>
+  </ul>
+
+  <h3>Delivery, retries and the queue</h3>
+  <ul>
+    <li>Any 2xx answer means delivered. Anything else (another status, no answer within 10 s, a refused connection) is retried with exponential backoff: 10 s, 20 s, … at most 15 minutes between attempts. A batch that keeps failing for 24 hours is given up (<code>given_up</code>).</li>
+    <li><b>Deduplicate by <code>gateway.instance_id</code> + <code>event_id</code></b>: a lost answer or a restart right after a delivery sends the same events again. Events may arrive out of order relative to the API.</li>
+    <li>The webhook <b>never acknowledges</b> the inbox – keep using <code>POST /inbox/ack</code>.</li>
+    <li>The queue holds 256 events and survives restarts. When it is full the oldest events are dropped (also <code>sms.received</code> – the messages stay in the inbox; poll the API after an outage); counted as <code>dropped</code>.</li>
+    <li>A host name in the URL is resolved by the gateway's DNS client, which can wait tens of seconds when the DNS server does not answer (only the notifications wait). Prefer an IP address.</li>
+    <li>While the access point runs and while memory is low (under about 20 kB), notifications wait ("held: …"); nothing is lost or counted as failed.</li>
+  </ul>
+
+  <h3>E-mail</h3>
+  <dl class="set">
+    <dt>Enabled</dt><dd>Switches the channel on; off by default.</dd>
+    <dt>Server and security</dt><dd>Host name or IP address, port (default 587) and security: <b>STARTTLS</b> (default; a server that does not offer it is a failure – never continued without TLS), <b>SMTPS</b> (TLS from the first byte, usually 465) or <b>Plain SMTP</b> to an internal relay (with a warning). TLS verification as for the webhook (bundle, own CA, fingerprint, insecure), including the clock rule.</dd>
+    <dt>AUTH</dt><dd>Optionally a user name and password (PLAIN or LOGIN, as the server offers after TLS). The password is never shown on the page; an empty field keeps it, <i>Clear the password</i> removes it. Without TLS the password would travel readable: that needs <i>Allow AUTH without TLS</i> (off by default).</dd>
+    <dt>EHLO, From, recipients</dt><dd>The EHLO name, the From address, at most 4 recipients.</dd>
+    <dt>Events</dt><dd>Default: received messages and system events (status changes of sent messages can be switched on).</dd>
+    <dt>Subject</dt><dd>A template with <code>{event}</code>, <code>{from}</code>, <code>{id}</code>, <code>{gateway}</code>; default <code>[SMS gateway] {event} {from}</code>.</dd>
+    <dt>Mails per hour</dt><dd>At most N mails an hour (default 30, 0 = no limit). A rate limit, not a delay: events over it are not mailed (<code>skipped</code>); the next mail says how many; when the window reopens with nothing else to send, one summary mail goes out. The webhook is not affected.</dd>
+    <dt>Content</dt><dd><i>Include the SMS text</i> (default on), <i>The sender's full number</i> (default on; else masked). One mail per event, UTF-8, headers <code>X-SMS-Gateway-Event</code>, <code>X-SMS-Gateway-Event-Id</code>, <code>Auto-Submitted: auto-generated</code>, no links.</dd>
+    <dt>Send a test e-mail</dt><dd>Sends a test mail and shows the result.</dd>
+  </dl>
+  <p>4xx replies and connection errors are retried with backoff (as the webhook, given up after 24 h). A 5xx before the recipients (greeting, EHLO, AUTH – e.g. a wrong password –, MAIL FROM) is a problem of the channel: retried as well, the events wait. A 5xx for the mail itself gives that mail up at once; a refused recipient is skipped.</p>
+
+  <h3>State in <code>/status</code></h3>
+  <p>The objects <code>webhook</code> and <code>smtp</code>: <code>enabled</code>, <code>state</code> (idle, sending, retrying in N s, no network, disabled, held: …), <code>backlog</code>, <code>delivered</code> / <code>failed</code> / <code>given_up</code> since boot, <code>dropped</code>, <code>skipped</code> (e-mail), <code>last_status</code>, <code>last_error</code>, <code>last_success</code>, <code>retry_in_s</code>, <code>transport</code> and <code>tls_verify</code>.</p>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="doc" id="firmware">
+<div data-lang="cs" lang="cs">
+  <h2>7. Aktualizace firmwaru</h2>
+  <p>Firmware se aktualizuje jen nahráním souboru <code>.bin</code> na stránce Firmware. Žádné stahování z URL ani automatické aktualizace. Během nahrávání brána přejde do režimu údržby: modem nezačíná nové odesílání, příchozí zprávy zůstávají v modemu a <code>POST /sms</code> odpovídá 503 <code>maintenance</code>; potom se pokračuje.</p>
+
+  <h3>Druhy obrazů</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Obraz</th><th>Co se stane</th></tr></thead>
+    <tbody>
+      <tr><td>Podepsaný klíčem z firmwaru, stejná nebo vyšší verze</td><td>nainstaluje se hned a brána se restartuje</td></tr>
+      <tr><td>Podepsaný, ale starší verze</td><td>čeká na potvrzení správcem <b>10 minut</b>, jen v relaci, která ho nahrála – i při zapnuté volbě <i>Signed images only</i></td></tr>
+      <tr><td>Nepodepsaný, nebo podepsaný neznámým klíčem (obraz tohoto firmwaru)</td><td>čeká na potvrzení <b>10 minut</b>, jen v relaci, která ho nahrála; s volbou <i>Signed images only</i> se odmítne</td></tr>
+      <tr><td>Cizí obraz (jiný produkt, jiná deska, poškozený podpisový blok, neplatný podpis známým klíčem, zkrácený soubor)</td><td>odmítne se; první sektor slotu se smaže, takže odmítnutý obraz nikdy nenastartuje</td></tr>
+    </tbody>
+  </table></div>
+  <p>Potvrzení platí přesně pro nahraný obraz (jeho SHA-256 a délku). Obraz, který zůstal čekat přes restart, se při startu smaže.</p>
+
+  <h3>Ověření a návrat</h3>
+  <ul>
+    <li>Nový firmware se ponechá, jakmile <b>120 s</b> běží bez problému (běžící hlavní smyčka, webový server, zdravé síťové vlákno); po každém zakolísání stavu se 120 s počítá znovu. Stránka Firmware ukazuje zbývající čas.</li>
+    <li>Jakýkoli reset, pád nebo výpadek napájení před tím vrátí předchozí firmware; návrat se zapíše do logu.</li>
+    <li>Restart, o který požádáte (webové rozhraní nebo <code>reset-network</code> na sériové konzoli), nový firmware nikdy neoznačí jako platný: počká na ověření a teprve pak bránu restartuje. Když se obraz do <b>180 s</b> od <b>první</b> žádosti o restart neověří, restartuje se neověřený a zavaděč spustí předchozí firmware; další žádosti tuto lhůtu neposouvají. Výsledná stránka se obnoví až po skutečném čekání.</li>
+    <li>Když se označení firmwaru jako platného nepovede (ani po opakovaných pokusech), požadovaný restart proběhne hned a vrátí předchozí firmware; stránka Firmware i výsledné stránky to uvádějí.</li>
+    <li>Automatické restarty kvůli špatnému stavu (hlídání fragmentace paměti, watchdog) nečekají.</li>
+    <li>Dokud ověření běžícího obrazu neskončí, brána nepřijme nové nahrání ani potvrzení čekajícího obrazu (po nepovedeném označení až po restartu).</li>
+  </ul>
+  <div class="box"><p>Doporučení: zapněte <i>Signed images only</i>, pokud nepotřebujete instalovat vlastní sestavení. Pak se nepodepsané obrazy a obrazy s neznámým klíčem odmítnou; starší podepsaná verze se nainstaluje jen s vaším potvrzením.</p></div>
+</div>
+<div data-lang="en" lang="en">
+  <h2>7. Firmware updates</h2>
+  <p>The firmware is updated only by uploading a <code>.bin</code> file on the Firmware page. No download from a URL and no automatic updates. During the upload the gateway is in maintenance mode: the modem starts no new sends, received messages stay in the modem and <code>POST /sms</code> answers 503 <code>maintenance</code>; afterwards it continues.</p>
+
+  <h3>Kinds of images</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Image</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Signed with a key of the firmware, the same or a higher version</td><td>installed at once, the gateway restarts</td></tr>
+      <tr><td>Signed, but an older version</td><td>waits for the admin's confirmation for <b>10 minutes</b>, only in the session that uploaded it – also while <i>Signed images only</i> is on</td></tr>
+      <tr><td>Unsigned, or signed with an unknown key (an image of this firmware)</td><td>waits for the confirmation for <b>10 minutes</b>, only in the session that uploaded it; refused while <i>Signed images only</i> is on</td></tr>
+      <tr><td>A foreign image (another product, another board, a malformed signature block, a bad signature with a known key, a truncated file)</td><td>refused; the slot's first sector is erased so a refused image can never boot</td></tr>
+    </tbody>
+  </table></div>
+  <p>A confirmation applies to exactly the uploaded image (its SHA-256 and length). An image left waiting across a restart is erased at the next start.</p>
+
+  <h3>Validation and rollback</h3>
+  <ul>
+    <li>A new firmware is kept once it has run <b>120 s</b> of normal operation (the main loop running, the web server up, the network thread healthy); any health dip starts the 120 s again. The Firmware page shows the time left.</li>
+    <li>Any reset, crash or power cut before that returns to the previous firmware; the rollback is written to the log.</li>
+    <li>A restart you ask for (the web interface, or <code>reset-network</code> on the serial console) never marks the new firmware valid: it waits for the validation and only then restarts. When the image is not validated within <b>180 s</b> of the <b>first</b> restart request, it restarts unvalidated and the bootloader starts the previous firmware; further requests do not move that time. The result page reloads only after the real wait.</li>
+    <li>When marking the firmware valid fails (also after the retries), a requested restart goes ahead at once and returns to the previous firmware; the Firmware page and the result pages say so.</li>
+    <li>Automatic restarts for bad health (the heap-fragmentation watch, the watchdog) never wait.</li>
+    <li>Until the validation of the running image is done, the gateway takes no new upload and no confirmation of a waiting image (after a failed marking: not until the restart).</li>
+  </ul>
+  <div class="box"><p>Recommendation: switch <i>Signed images only</i> on unless you need to install your own builds. Unsigned images and images with an unknown key are then refused; an older signed version is installed only with your confirmation.</p></div>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="doc" id="reliability">
+<div data-lang="cs" lang="cs">
+  <h2>8. Spolehlivost</h2>
+
+  <h3>Výpadek napájení a konzistence úložiště</h3>
+  <ul>
+    <li><b>202 znamená uloženo</b>: zpráva k odeslání je na flash dřív, než API odpoví.</li>
+    <li><b>Příjem</b>: zpráva se z modemu smaže až po trvalém uložení; po výpadku ji modem nabídne znovu a deduplikace zabrání druhé kopii.</li>
+    <li><b>Odesílání</b>: stav <code>sending</code> se zapíše před předáním části modemu. Výpadek během odesílání nechá část ve stavu <code>unknown</code>, který se nikdy automaticky neopakuje – výpadek nikdy nezpůsobí duplicitní SMS.</li>
+    <li>Úložiště používá neměnné soubory, záznamy připojované na konec s kontrolním bodem a přepisy na místě jen u malých souborů. Po startu se úložiště sestaví znovu (obvykle do 2 s), neúplné záznamy se zahodí a stav se srovná; mezitím API odpovídá 503 <code>not_ready</code>.</li>
+    <li>Když se při startu najdou poškozená data, zvedne se alarm (<code>storage.corrupt</code>, <code>storage.state_lost</code>); zbytek dat zůstává.</li>
+  </ul>
+
+  <h3>Obnova Ethernetu</h3>
+  <p>Ethernetový PHY (LAN8720A) může po výpadku linku hlásit navázaný link, kterým nic neprojde. Brána proto sleduje příjem rámců od jiných stanic a v těchto případech resetuje PHY (zastavení ovladače, reset PHY, nový start; při chybě ještě jednou):</p>
+  <ul>
+    <li>link je nahoře, ale 30 s nepřišel žádný rámec od jiné stanice a výpadek má znaky „falešného“ linku (link do 5 s po výpadku nebo ozvěna vlastních rámců), jinak po 65 s ticha;</li>
+    <li>se statickou adresou až poté, co výchozí brána sítě aspoň jednou odpověděla na ARP, jinak po 10 minutách úplného ticha;</li>
+    <li>s DHCP: rámce chodí, ale adresa nepřišla ani po 3 minutách;</li>
+    <li>po ztrátě linku: link nenaběhne do 30 s.</li>
+  </ul>
+  <p>Prvních 10 resetů zhruba po 30 s, pak se interval zdvojnásobuje až na 10 minut; minuta bez problému sérii ukončí. Deska bez kabelu se neresetuje; výpadek routeru reset PHY nevyvolá, dokud v LAN někdo vysílá.</p>
+  <p><b>Logování linku</b>: každá změna linku (up / down) má v logu obvykle vlastní řádek, i během série resetů PHY; výjimečně (reset, při kterém link kmitá déle) se několik změn objeví jen v souhrnném řádku dané minuty. Omezen je jen kmitající link: nejvýš 5 vlastních řádků za libovolnou minutu, pak jeden souhrnný řádek za minutu s počtem změn. Kmitání skončí, jakmile je četnost zpět pod limitem a souhrn byl zapsán, nebo minutou bez změny.</p>
+
+  <h3>Záložní uplink</h3>
+  <ul>
+    <li>Ethernet má přednost: když má adresu, provoz jde přes něj. Je-li nastavena WiFi stanice a Ethernet adresu nemá, provoz přejde na WiFi. Výchozí trasa a DNS servery se nastavují podle aktivního rozhraní (kontrola každé 2 s).</li>
+    <li>S nastaveným heslem správce se při výpadku linku nikdy nespustí přístupový bod. LTE není datový uplink.</li>
+    <li>Příjem a odesílání SMS na síti LAN nezávisí: během výpadku LAN se zprávy dál přijímají a odesílají z fronty; webhook a e-mail počkají.</li>
+  </ul>
+
+  <h3>Modem a systém</h3>
+  <ul>
+    <li>Modem se kontroluje každých 30 s (po neúspěšné kontrole za 5 s). Po 3 neúspěšných kontrolách nebo 3 vypršených příkazech za sebou se odpojí od napájení nejméně na 20 s (po opakovaných selháních déle, až 10 minut) a znovu zapne – nikdy uprostřed odesílání.</li>
+    <li>Watchdog úloh (10 s) restartuje zaseknutý systém. Když největší volný blok paměti zůstane 15 minut pod 8 kB (fragmentace), brána se řízeně restartuje; nejvýš 3 takové restarty za sebou, čítač se vynuluje po hodině bez problému.</li>
+  </ul>
+
+  <h3>Co ukazuje stránka Status</h3>
+  <p>Alarmy s vysvětlením, příčinu posledního restartu, dobu běhu, zdroj času a napájení, paměť, stav modemu a úložiště, stav upozornění a síť (uplink, link Ethernetu a rychlost, adresa, WiFi, přístupový bod). Podrobné čítače obnovy Ethernetu jsou v diagnostice <code>/diag/heap</code> (viz další kapitola).</p>
+</div>
+<div data-lang="en" lang="en">
+  <h2>8. Reliability</h2>
+
+  <h3>Power loss and store consistency</h3>
+  <ul>
+    <li><b>202 means stored</b>: a message to send is on flash before the API answers.</li>
+    <li><b>Receiving</b>: a message is deleted from the modem only after it is stored durably; after a power cut the modem offers it again and the deduplication prevents a second copy.</li>
+    <li><b>Sending</b>: the state <code>sending</code> is written before a part goes to the modem. A power cut during a send leaves the part <code>unknown</code>, which is never retried automatically – a power cut never causes a duplicate SMS.</li>
+    <li>The store uses immutable files, append-only records with a checkpoint, and in-place rewrites only for small files. After a start the store is rebuilt (usually within 2 s), incomplete records are discarded and the state reconciled; meanwhile the API answers 503 <code>not_ready</code>.</li>
+    <li>When damaged data is found at a start, an alarm is raised (<code>storage.corrupt</code>, <code>storage.state_lost</code>); the rest of the data stays.</li>
+  </ul>
+
+  <h3>Ethernet recovery</h3>
+  <p>The Ethernet PHY (LAN8720A) can report an established link after a link loss through which nothing passes. The gateway therefore watches for frames from other stations and resets the PHY in these cases (driver stop, PHY reset, a new start; once more on an error):</p>
+  <ul>
+    <li>the link is up but no frame from another station arrived for 30 s and the loss has the signature of a phantom link (a link-up within 5 s of the loss, or echoes of its own frames), otherwise after 65 s of silence;</li>
+    <li>with a static address only after the network's gateway has answered ARP at least once, otherwise after 10 minutes of total silence;</li>
+    <li>with DHCP: frames arrive but no address came after 3 minutes;</li>
+    <li>after a lost link: the link does not come back within 30 s.</li>
+  </ul>
+  <p>The first 10 resets come about 30 s apart, then the interval doubles up to 10 minutes; one healthy minute ends the series. A board without a cable is not reset; a router outage does not trigger a PHY reset while someone in the LAN is transmitting.</p>
+  <p><b>Link logging</b>: every link change (up / down) normally has its own log line, also during a series of PHY resets; occasionally (a reset during which the link bounces longer) a few changes are reported only in that minute's summary line. Only a flapping link is limited: at most 5 own lines in any minute, then one summary line a minute with the number of changes. The flapping ends as soon as the rate is back under the limit and its summary is out, or after a minute without a change.</p>
+
+  <h3>Uplink failover</h3>
+  <ul>
+    <li>Ethernet comes first: while it has an address, traffic goes over it. With a WiFi station configured and no Ethernet address, traffic moves to WiFi. The default route and the DNS servers follow the active interface (checked every 2 s).</li>
+    <li>With an admin password set, a link loss never starts an access point. LTE is not a data uplink.</li>
+    <li>SMS receiving and sending do not depend on the LAN: during a LAN outage messages are still received and sent from the queue; the webhook and e-mail wait.</li>
+  </ul>
+
+  <h3>Modem and system</h3>
+  <ul>
+    <li>The modem is checked every 30 s (5 s after a failed check). After 3 failed checks or 3 command timeouts in a row its supply is cut for at least 20 s (longer after repeated failures, up to 10 minutes) and switched on again – never in the middle of a send.</li>
+    <li>The task watchdog (10 s) restarts a stuck system. When the largest free memory block stays under 8 kB for 15 minutes (fragmentation), the gateway restarts in a controlled way; at most 3 such restarts in a row, the counter clears after an hour without the problem.</li>
+  </ul>
+
+  <h3>What the Status page shows</h3>
+  <p>Alarms with explanations, the reason for the last restart, uptime, the time and power sources, memory, the modem and store state, the notification channels and the network (uplink, Ethernet link and speed, address, WiFi, access point). The detailed Ethernet recovery counters are in the <code>/diag/heap</code> diagnostics (next chapter).</p>
+</div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="doc" id="diagnostics">
+<div data-lang="cs" lang="cs">
+  <h2>9. Diagnostika a řešení problémů</h2>
+
+  <h3>Logy</h3>
+  <p>Stránka Logs (filtr úrovně, automatické obnovení). Log je v RAM a restart ho smaže; před restartem, který chcete zkoumat, si ho uložte. Stejné řádky vypisuje sériová konzole.</p>
+
+  <h3>Sériová konzole</h3>
+  <p>115 200 Bd, 8N1, přes USB konektor desky (převodník USB-UART). Vyžaduje fyzický přístup. Příkaz zakončete Enterem:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Příkaz</th><th>Účinek</th></tr></thead>
+    <tbody>
+      <tr><td><code>reset-password</code></td><td>smaže heslo správce webového rozhraní; přihlaste se prázdným heslem a nastavte nové</td></tr>
+      <tr><td><code>reset-network</code></td><td>Ethernet zpět na DHCP, WiFi vypnout, restart (při ověřování nového firmwaru počká, viz kapitola 7)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn"><p>Po <code>reset-password</code> je brána bez hesla: přihlásí se kdokoli, kdo se k webovému rozhraní dostane, a bez linku Ethernetu a bez připojené WiFi stanice se po 10 s spustí otevřený přístupový bod pro nastavení. Nové heslo nastavte hned. Žádný z příkazů nemaže zprávy ani klíče; <code>reset-network</code> jen přepne Ethernet na DHCP a vypne WiFi. Funkce pro obnovení továrního stavu v rozhraní není.</p></div>
+
+  <h3>Diagnostické endpointy</h3>
+  <p><code>GET /diag/heap</code>, <code>GET /diag/modem</code> a <code>GET /diag/store</code> vrací JSON s podrobnými čítači (paměť a důvod restartu, stav obnovy Ethernetu; stav a čítače modemu; stav úložiště). Vyžadují přihlášenou relaci správce (jinak 401) a slouží pro podporu; jejich obsah se může mezi verzemi měnit. Pro integrace a monitoring používejte <code>/api/v1/healthz</code> a <code>/api/v1/status</code>.</p>
+
+  <h3>Časté problémy</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Příznak</th><th>Příčina a řešení</th></tr></thead>
+    <tbody>
+      <tr><td>Žádný link Ethernetu</td><td>Zkontrolujte kabel a port switche; Status ukáže „no link“. Brána PHY sama resetuje (kapitola 8), každá změna linku je v logu. Bez linku a bez hesla se otevře přístupový bod pro nastavení.</td></tr>
+      <tr><td>Brána nedostupná po změně statické adresy</td><td>Zapnutý obnovovací přístupový bod: vypněte a zapněte bránu a připojte se k němu do 5 minut. Jinak <code>reset-network</code> na sériové konzoli.</td></tr>
+      <tr><td>Modem nemůže odesílat, SIM chyba, bez registrace</td><td>Status → Modem (stav, SIM, síť, signál). Zkontrolujte SIM, PIN (při odmítnutém PIN zadejte nový na stránce Network), APN, pokrytí. Alarm „SIM has no SMS centre number“: SIM nemá číslo SMS centra – řeší operátor. Zprávy mezitím čekají ve frontě.</td></tr>
+      <tr><td><code>POST /sms</code> vrací 429 <code>limit_exceeded</code></td><td>Dosažený limit; bez platného času se limity nepřetáčejí – zajistěte přístup k NTP.</td></tr>
+      <tr><td><code>POST /sms</code> vrací 422 <code>number_not_allowed</code></td><td>Číslo mimo povolené předvolby nebo zvláštní číslo pod +420 (0xx, 1xx, 700, 8xx, 9xx, krátké); přidejte výjimku na stránce Cost protection (jen pokud je to opravdu žádoucí).</td></tr>
+      <tr><td>Žádná upozornění nechodí</td><td>Kanál není zapnutý (<i>Enabled</i>, ve výchozím stavu vypnuto; webhook navíc potřebuje platný secret), nebo nejsou zvolené události. U nezapnutého kanálu ukáže <code>/status</code> <code>state: "disabled"</code>.</td></tr>
+      <tr><td>Upozornění selhávají</td><td>Notifications → stav kanálu a <code>last_error</code>. „held: waiting for a valid clock“ = čeká se na NTP; ověření TLS (bundle / CA / otisk, jméno hostitele v certifikátu); 3xx se nesledují; dostupnost DNS (raději IP adresa); <i>Send a test event</i>. U e-mailu: server nenabízí STARTTLS, špatné heslo AUTH, AUTH bez TLS není povolen.</td></tr>
+      <tr><td>Úložiště není připojeno</td><td>Alarm „The storage partition is not mounted“: nic se neukládá ani neodesílá. Pokud zařízení už data mělo, nejdřív ho jednou restartujte; teprve pak naformátujte na stránce System (formátování smaže vše).</td></tr>
+      <tr><td><code>inbox.evicted</code></td><td>Integrace nepotvrzovala a kvóta nebo stáří vyřadily nepotvrzené zprávy. Nastavte potvrzování (<code>POST /inbox/ack</code>), potom alarm smažte.</td></tr>
+      <tr><td>API vrací 401 / 403</td><td>401: chybí, je neznámý nebo zneplatněný token (hlavička <code>Authorization: Bearer …</code>). 403: klíč nemá potřebné oprávnění, nebo je klient připojen přes přístupový bod brány.</td></tr>
+      <tr><td>API vrací 503</td><td>Podle <code>code</code>: <code>not_ready</code> – úložiště se po startu obnovuje (sekundy); <code>busy</code> / <code>timeout</code> – souběžná zátěž, opakovat po <code>Retry-After</code>; <code>queue_full</code> – 150 zpráv ve frontě (zkontrolujte na stránce Status, zda modem může odesílat); <code>maintenance</code> – nahrává se firmware; <code>storage_error</code> / <code>low_memory</code> – viz alarmy na stránce Status a log.</td></tr>
+      <tr><td>Hlášení „No valid clock“</td><td>Brána nemá čas z NTP ani z mobilní sítě: limity se nepřetáčejí, ověřené TLS čeká, časy zpráv nejsou známé. Povolte odchozí NTP (UDP 123).</td></tr>
+      <tr><td>Firmware se nenainstaloval</td><td>Cizí nebo poškozený obraz (jiný produkt nebo deska, špatný podpis, zkrácený soubor) se odmítne. Nepodepsaný obraz se s volbou <i>Signed images only</i> odmítne, jinak čeká 10 minut na potvrzení – jen v relaci, která ho nahrála; nepotvrzený se zahodí. Starší podepsaná verze čeká na potvrzení také 10 minut (i při <i>Signed images only</i>). Během ověřování právě nainstalovaného firmwaru (120 s) se nové nahrání nepřijme – počkejte. Důvod ukáže výsledná stránka nahrání a log.</td></tr>
+      <tr><td>Po aktualizaci běží předchozí verze</td><td>Nový firmware nevydržel 120 s běžného provozu (reset, pád, výpadek napájení, restart, který se do 180 s od první žádosti neověřil, nebo nepovedené označení jako platného) a brána se vrátila k předchozímu (návrat je zapsán v logu). Zkontrolujte, že obraz je pro tuto desku, a zkuste instalaci znovu; při opakování kontaktujte dodavatele.</td></tr>
+      <tr><td>Formuláře za proxy vracejí 403</td><td>Proxy přepisuje hlavičku <code>Host</code>; zachovejte ji (nginx: <code>proxy_set_header Host $host;</code>).</td></tr>
+      <tr><td>Zapomenuté heslo správce</td><td><code>reset-password</code> na sériové konzoli, pak se přihlaste prázdným heslem a nastavte nové.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div data-lang="en" lang="en">
+  <h2>9. Diagnostics and troubleshooting</h2>
+
+  <h3>Logs</h3>
+  <p>The Logs page (level filter, auto-refresh). The log is kept in RAM and a restart clears it; save it before a restart you want to investigate. The serial console prints the same lines.</p>
+
+  <h3>Serial console</h3>
+  <p>115,200 Bd, 8N1, over the board's USB connector (a USB-UART bridge). Needs physical access. End a command with Enter:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>reset-password</code></td><td>clears the web admin password; log in with an empty password and set a new one</td></tr>
+      <tr><td><code>reset-network</code></td><td>Ethernet back to DHCP, WiFi off, restart (waits while a new firmware is being validated, see chapter 7)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box warn"><p>After <code>reset-password</code> the gateway has no password: anyone who reaches the web interface can log in, and without an Ethernet link and without a connected WiFi station the open setup access point starts after 10 s. Set the new password at once. Neither command deletes messages or keys; <code>reset-network</code> only switches Ethernet to DHCP and WiFi off. The interface has no factory-reset function.</p></div>
+
+  <h3>Diagnostic endpoints</h3>
+  <p><code>GET /diag/heap</code>, <code>GET /diag/modem</code> and <code>GET /diag/store</code> return JSON with detailed counters (memory and the reset reason, the Ethernet recovery state; the modem state and counters; the store state). They need a logged-in admin session (401 otherwise) and are meant for support; their content may change between versions. For integrations and monitoring use <code>/api/v1/healthz</code> and <code>/api/v1/status</code>.</p>
+
+  <h3>Common problems</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Cause and fix</th></tr></thead>
+    <tbody>
+      <tr><td>No Ethernet link</td><td>Check the cable and the switch port; Status shows "no link". The gateway resets the PHY by itself (chapter 8), every link change is in the log. Without a link and without a password the setup access point opens.</td></tr>
+      <tr><td>Gateway unreachable after a static address change</td><td>With the recovery access point on: power-cycle the gateway and join it within 5 minutes. Otherwise <code>reset-network</code> on the serial console.</td></tr>
+      <tr><td>The modem cannot send, SIM error, no registration</td><td>Status → Modem (state, SIM, network, signal). Check the SIM, the PIN (after a refused PIN enter a new one on the Network page), the APN, the coverage. Alarm "SIM has no SMS centre number": the SIM lacks the SMS centre number – a matter for the operator. Messages wait in the queue meanwhile.</td></tr>
+      <tr><td><code>POST /sms</code> answers 429 <code>limit_exceeded</code></td><td>A limit is reached; without a valid clock the limits do not roll over – make sure NTP is reachable.</td></tr>
+      <tr><td><code>POST /sms</code> answers 422 <code>number_not_allowed</code></td><td>The number is outside the allowed prefixes or a special number under +420 (0xx, 1xx, 700, 8xx, 9xx, short); add an exception on the Cost protection page (only if really wanted).</td></tr>
+      <tr><td>No notifications at all</td><td>The channel is not switched on (<i>Enabled</i>, off by default; the webhook also needs a valid secret), or no events are chosen. For a channel that is not switched on, <code>/status</code> shows <code>state: "disabled"</code>.</td></tr>
+      <tr><td>Notifications failing</td><td>Notifications → the channel's status and <code>last_error</code>. "held: waiting for a valid clock" = waiting for NTP; the TLS verification (bundle / CA / fingerprint, the host name in the certificate); 3xx is not followed; DNS reachability (prefer an IP address); <i>Send a test event</i>. For e-mail: the server does not offer STARTTLS, a wrong AUTH password, AUTH without TLS not allowed.</td></tr>
+      <tr><td>Storage not mounted</td><td>Alarm "The storage partition is not mounted": nothing is stored or sent. If the device held data, restart it once first; only then format it on the System page (formatting erases everything).</td></tr>
+      <tr><td><code>inbox.evicted</code></td><td>The integration did not acknowledge and the quota or the age removed unacknowledged messages. Set up acknowledgements (<code>POST /inbox/ack</code>), then clear the alarm.</td></tr>
+      <tr><td>The API answers 401 / 403</td><td>401: the token is missing, unknown or revoked (header <code>Authorization: Bearer …</code>). 403: the key lacks the scope, or the client is connected over the gateway's access point.</td></tr>
+      <tr><td>The API answers 503</td><td>By <code>code</code>: <code>not_ready</code> – the store is rebuilt after a start (seconds); <code>busy</code> / <code>timeout</code> – concurrent load, retry after <code>Retry-After</code>; <code>queue_full</code> – 150 messages queued (check on the Status page whether the modem can send); <code>maintenance</code> – a firmware upload is running; <code>storage_error</code> / <code>low_memory</code> – see the alarms on the Status page and the log.</td></tr>
+      <tr><td>"No valid clock" warning</td><td>The gateway has no time from NTP nor from the mobile network: the limits do not roll over, verified TLS waits, message times are unknown. Allow outgoing NTP (UDP 123).</td></tr>
+      <tr><td>The firmware was not installed</td><td>A foreign or damaged image (another product or board, a bad signature, a truncated file) is refused. An unsigned image is refused while <i>Signed images only</i> is on, else it waits 10 minutes for the confirmation – only in the session that uploaded it; unconfirmed, it is dropped. An older signed version also waits 10 minutes for the confirmation (also with <i>Signed images only</i>). While the firmware just installed is being validated (120 s) no new upload is taken – wait. The upload's result page and the log show why.</td></tr>
+      <tr><td>The previous version runs after an update</td><td>The new firmware did not complete 120 s of normal operation (a reset, crash, power cut, a requested restart not validated within 180 s of the first request, or a failed marking as valid) and the gateway went back to the previous one (the rollback is written to the log). Check that the image is for this board and install again; if it repeats, contact the supplier.</td></tr>
+      <tr><td>Forms behind a proxy answer 403</td><td>The proxy rewrites the <code>Host</code> header; keep it (nginx: <code>proxy_set_header Host $host;</code>).</td></tr>
+      <tr><td>Forgotten admin password</td><td><code>reset-password</code> on the serial console, then log in with an empty password and set a new one.</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section class="doc" id="security">
+<div data-lang="cs" lang="cs">
+  <h2>10. Bezpečnost</h2>
+
+  <h3>Co je chráněno a jak</h3>
+  <ul>
+    <li><b>Transport</b>: brána nemá HTTPS server; webové rozhraní i API jsou HTTP. Tokeny API a cookie relace jdou v každém požadavku – v otevřené síti je může kdokoli odposlechnout.</li>
+    <li><b>Webové rozhraní</b>: heslo jako PBKDF2-HMAC-SHA256 se solí v NVS; relace v cookie HttpOnly / SameSite=Strict; token formuláře proti CSRF; kontrola <code>Origin</code>; omezení chybných přihlášení; hlavička <code>Referrer-Policy: no-referrer</code>; escapování veškerého obsahu zpráv.</li>
+    <li><b>API</b>: tokeny se 128 náhodnými bity, uložen jen SHA-256; oprávnění send / read / admin; okamžité zneplatnění; globální omezení neplatných tokenů; omezení nových spojení.</li>
+    <li><b>Webhook</b>: podpis HMAC-SHA256 s časovým razítkem; HTTPS s ověřením certifikátu (bundle, vlastní CA nebo otisk). Hodnoty vlastních hlaviček a hesla SMTP se nikdy nezobrazují ani nelogují.</li>
+    <li><b>Firmware</b>: podepsané obrazy, cizí obrazy se odmítnou, automatický návrat, když nový firmware nevydrží 120 s běžného provozu; restart ho nikdy neoznačí jako platný.</li>
+    <li><b>Přístupový bod</b>: klientům se nikdy neposkytuje API; obnovovací přístupový bod je WPA2 s náhodným heslem a je ve výchozím stavu vypnutý.</li>
+    <li><b>Log</b>: texty zpráv nikdy, telefonní čísla jen maskovaná.</li>
+    <li><b>Sériová konzole</b>: <code>reset-password</code> a <code>reset-network</code> vyžadují fyzický přístup k zařízení – chraňte ho.</li>
+    <li><b>Bez hesla</b> (nové zařízení, po <code>reset-password</code>) se přihlásí prázdným heslem kdokoli, kdo se k webovému rozhraní dostane, včetně kohokoli v dosahu otevřeného přístupového bodu pro nastavení. Heslo nastavte hned.</li>
+  </ul>
+
+  <h3>Doporučení</h3>
+  <ol>
+    <li>Bránu umístěte do izolované sítě / VLAN, kam mají přístup jen integrované systémy a správci, nebo za reverzní proxy s TLS (nginx, HAProxy, Traefik …), přičemž samotná brána je dostupná jen z proxy. Za proxy zachovejte hlavičku <code>Host</code>.</li>
+    <li>LAN nesmí používat podsíť 10.217.88.0/24.</li>
+    <li>Webhook provozujte přes <code>https://</code> s ověřením (bundle nebo vlastní CA); <code>http://</code> jen v izolované síti. Režim INSECURE nepoužívejte.</li>
+    <li>E-mail přes STARTTLS nebo SMTPS; plain SMTP jen k relay v důvěryhodné síti, AUTH bez TLS jen s účtem, který se nepoužívá k ničemu jinému.</li>
+    <li>Pro každý integrovaný systém samostatný API klíč s nejmenšími potřebnými oprávněními a s vlastními limity. Tokeny a secret webhooku ukládejte do úložiště tajemství klienta, ne do zdrojového kódu. Při podezření na únik klíč zneplatněte a vytvořte nový, secret vygenerujte znovu.</li>
+    <li>Ponechte ochranu nákladů restriktivní: povolte jen předvolby, které opravdu potřebujete; pamatujte, že mimo +420 se prémiová čísla nekontrolují.</li>
+    <li>Zapněte <i>Signed images only</i>. Obnovovací přístupový bod zapínejte jen v případě potřeby.</li>
+    <li>Silné heslo správce; zajistěte fyzickou ochranu zařízení (sériová konzole).</li>
+    <li>Zajistěte přístup k NTP – bez platného času se limity nepřetáčejí a ověřené TLS čeká.</li>
+  </ol>
+</div>
+<div data-lang="en" lang="en">
+  <h2>10. Security notes</h2>
+
+  <h3>What is protected and how</h3>
+  <ul>
+    <li><b>Transport</b>: the gateway has no HTTPS server; the web interface and the API are HTTP. API tokens and session cookies travel in every request – on an open network anyone listening can take them.</li>
+    <li><b>Web interface</b>: the password as PBKDF2-HMAC-SHA256 with a salt in NVS; sessions in an HttpOnly / SameSite=Strict cookie; a form token against CSRF; the <code>Origin</code> check; the wrong-password throttle; the header <code>Referrer-Policy: no-referrer</code>; every message content escaped.</li>
+    <li><b>API</b>: tokens with 128 random bits, only their SHA-256 stored; scopes send / read / admin; immediate revocation; a global throttle of invalid tokens; the new-connection limit.</li>
+    <li><b>Webhook</b>: an HMAC-SHA256 signature with a timestamp; HTTPS with certificate verification (bundle, own CA or fingerprint). Extra header values and SMTP passwords are never shown or logged.</li>
+    <li><b>Firmware</b>: signed images, foreign images refused, automatic rollback when a new firmware does not complete 120 s of normal operation; a restart never marks it valid.</li>
+    <li><b>Access point</b>: the API is never served to its clients; the recovery access point is WPA2 with a random passphrase and is off by default.</li>
+    <li><b>Log</b>: message texts never, phone numbers only masked.</li>
+    <li><b>Serial console</b>: <code>reset-password</code> and <code>reset-network</code> need physical access to the device – protect it.</li>
+    <li><b>Without a password</b> (a fresh device, after <code>reset-password</code>) anyone who reaches the web interface logs in with an empty password, including anyone in range of the open setup access point. Set the password at once.</li>
+  </ul>
+
+  <h3>Recommendations</h3>
+  <ol>
+    <li>Place the gateway in an isolated network / VLAN that only the integrating systems and the admins reach, or behind a TLS reverse proxy (nginx, HAProxy, Traefik …) with the gateway itself reachable only from the proxy. Behind a proxy keep the <code>Host</code> header.</li>
+    <li>The LAN must not use the subnet 10.217.88.0/24.</li>
+    <li>Run the webhook over <code>https://</code> with verification (bundle or own CA); <code>http://</code> only in an isolated network. Do not use the INSECURE mode.</li>
+    <li>E-mail over STARTTLS or SMTPS; plain SMTP only to a relay in a trusted network, AUTH without TLS only with an account used for nothing else.</li>
+    <li>A separate API key for every integrating system, with the least scopes it needs and its own limits. Keep tokens and the webhook secret in the client's secret store, not in source code. On a suspected leak revoke the key and create a new one, and generate a new secret.</li>
+    <li>Keep the cost protection restrictive: allow only the prefixes you really need; remember that outside +420 premium numbers are not checked.</li>
+    <li>Switch <i>Signed images only</i> on. Switch the recovery access point on only when needed.</li>
+    <li>A strong admin password; physical protection of the device (serial console).</li>
+    <li>Make sure NTP is reachable – without a valid clock the limits do not roll over and verified TLS waits.</li>
+  </ol>
+</div>
+</section>
+
+<!-- ============================================================ 11 -->
+<section class="doc" id="specs">
+<div data-lang="cs" lang="cs">
+  <h2>11. Parametry a limity</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Parametr</th><th>Hodnota</th></tr></thead>
+    <tbody>
+      <tr><td>Firmware</td><td>1.0.0, licence GPL-3.0-or-later</td></tr>
+      <tr><td>Procesor / flash</td><td>ESP32-WROOM-32E / 16 MB, oddíl LittleFS asi 7,9 MB</td></tr>
+      <tr><td>Modem</td><td>SIMCom A7682E, LTE Cat-1, jen SMS</td></tr>
+      <tr><td>Ethernet</td><td>LAN8720A, 10/100 Mb/s, DHCP nebo statická adresa</td></tr>
+      <tr><td>Napájení</td><td>PoE nebo USB</td></tr>
+      <tr><td>Webové rozhraní / API</td><td>HTTP, port 80</td></tr>
+      <tr><td>Propustnost odesílání</td><td>asi 1 část SMS za sekundu</td></tr>
+      <tr><td>Fronta odesílání</td><td>150 zpráv, každá nejvýš 10 částí</td></tr>
+      <tr><td>Délka zprávy</td><td>1 530 septetů GSM-7 / 670 jednotek UCS-2 (10 částí)</td></tr>
+      <tr><td><code>validity</code> / <code>ttl</code></td><td>60 s – 72 h; výchozí 24 h / 1 h</td></tr>
+      <tr><td>Doručenky</td><td>čeká se do <code>sent_at + validity + 1 h</code>; tabulka 384 položek</td></tr>
+      <tr><td>Skládání vícedílných zpráv</td><td>nejvýš 64 částí, časový limit 1 h</td></tr>
+      <tr><td>Archiv zpráv</td><td>nejvýš asi 3,5 MB (přijaté : odeslané = 55 : 45), retence 90 dní</td></tr>
+      <tr><td>API klíče</td><td>nejvýš 4; oprávnění send / read / admin</td></tr>
+      <tr><td>Výchozí ochrana nákladů</td><td>předvolba <code>+420</code>; globálně 200 částí / h, 1 000 částí / den</td></tr>
+      <tr><td>Seznamy ochrany nákladů</td><td>nejvýš 8 předvoleb (po 8 znacích), nejvýš 8 výjimek (po 16 znacích)</td></tr>
+      <tr><td>Tělo požadavku API</td><td>4 096 bajtů</td></tr>
+      <tr><td>Stránka API</td><td><code>limit</code> 1–50 (výchozí 20), nejvýš 8 kB</td></tr>
+      <tr><td>Souběh</td><td>4 čtecí a 2 zápisové úlohy; nejvýš 6 požadavků současně; požadavek se ukončí po 30 s</td></tr>
+      <tr><td>Idempotence</td><td>posledních 500 zpráv s klíčem, 24 h</td></tr>
+      <tr><td>Neplatné tokeny</td><td>globálně 10 najednou, pak 1 za 2 s</td></tr>
+      <tr><td>Nová spojení</td><td>40/s celkem (nárazově 80), 30/s z jedné adresy (nárazově 60)</td></tr>
+      <tr><td>Relace správce</td><td>nejvýš 4, vyprší po 24 h nečinnosti; 5 chybných hesel = blokace adresy na 60 s</td></tr>
+      <tr><td>Heslo správce</td><td>8–64 znaků</td></tr>
+      <tr><td>Webhook</td><td>1 URL (nejvýš 160 znaků); 20 událostí / 4 kB na požadavek; odpověď do 10 s; odstup 10 s až 15 min; upuštění po 24 h; fronta 256 událostí</td></tr>
+      <tr><td>Secret webhooku</td><td>16–64 tisknutelných znaků ASCII bez mezer</td></tr>
+      <tr><td>Vlastní hlavičky webhooku</td><td>nejvýš 4, celkem 256 bajtů</td></tr>
+      <tr><td>Vlastní CA</td><td>PEM, nejvýš 4 096 bajtů, kořen + nejvýš 1 mezilehlý</td></tr>
+      <tr><td>E-mail</td><td>nejvýš 4 příjemci; výchozí 30 e-mailů / h; port výchozí 587 (STARTTLS)</td></tr>
+      <tr><td>Přístupový bod</td><td><code>SMS-GW-XXXXXX</code>, 10.217.88.1/24; nastavovací otevřený, obnovovací WPA2 5 min (nejvýš 30 min)</td></tr>
+      <tr><td>Sériová konzole</td><td>115 200 Bd</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<div data-lang="en" lang="en">
+  <h2>11. Specifications and limits</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Firmware</td><td>1.0.0, license GPL-3.0-or-later</td></tr>
+      <tr><td>Processor / flash</td><td>ESP32-WROOM-32E / 16 MB, LittleFS partition about 7.9 MB</td></tr>
+      <tr><td>Modem</td><td>SIMCom A7682E, LTE Cat-1, SMS only</td></tr>
+      <tr><td>Ethernet</td><td>LAN8720A, 10/100 Mb/s, DHCP or a static address</td></tr>
+      <tr><td>Power</td><td>PoE or USB</td></tr>
+      <tr><td>Web interface / API</td><td>HTTP, port 80</td></tr>
+      <tr><td>Sending throughput</td><td>about 1 SMS part a second</td></tr>
+      <tr><td>Send queue</td><td>150 messages of at most 10 parts each</td></tr>
+      <tr><td>Message length</td><td>1,530 GSM-7 septets / 670 UCS-2 units (10 parts)</td></tr>
+      <tr><td><code>validity</code> / <code>ttl</code></td><td>60 s – 72 h; defaults 24 h / 1 h</td></tr>
+      <tr><td>Delivery reports</td><td>awaited until <code>sent_at + validity + 1 h</code>; a table of 384 entries</td></tr>
+      <tr><td>Multi-part joining</td><td>at most 64 parts, 1 h timeout</td></tr>
+      <tr><td>Message archive</td><td>at most about 3.5 MB (received : sent = 55 : 45), retention 90 days</td></tr>
+      <tr><td>API keys</td><td>at most 4; scopes send / read / admin</td></tr>
+      <tr><td>Default cost protection</td><td>prefix <code>+420</code>; globally 200 parts / h, 1,000 parts / day</td></tr>
+      <tr><td>Cost protection lists</td><td>at most 8 prefixes (8 characters each), at most 8 exceptions (16 characters each)</td></tr>
+      <tr><td>API request body</td><td>4,096 bytes</td></tr>
+      <tr><td>API page</td><td><code>limit</code> 1–50 (default 20), at most 8 kB</td></tr>
+      <tr><td>Concurrency</td><td>4 read and 2 write jobs; at most 6 requests at a time; a request is closed after 30 s</td></tr>
+      <tr><td>Idempotency</td><td>the last 500 keyed messages, 24 h</td></tr>
+      <tr><td>Invalid tokens</td><td>globally 10 in a burst, then 1 every 2 s</td></tr>
+      <tr><td>New connections</td><td>40/s in all (burst 80), 30/s from one address (burst 60)</td></tr>
+      <tr><td>Admin sessions</td><td>at most 4, 24 h idle; 5 wrong passwords = the address locked for 60 s</td></tr>
+      <tr><td>Admin password</td><td>8–64 characters</td></tr>
+      <tr><td>Webhook</td><td>1 URL (at most 160 characters); 20 events / 4 kB per request; answer within 10 s; backoff 10 s to 15 min; given up after 24 h; queue of 256 events</td></tr>
+      <tr><td>Webhook secret</td><td>16–64 printable ASCII characters without spaces</td></tr>
+      <tr><td>Extra webhook headers</td><td>at most 4, 256 bytes in all</td></tr>
+      <tr><td>Own CA</td><td>PEM, at most 4,096 bytes, a root + at most 1 intermediate</td></tr>
+      <tr><td>E-mail</td><td>at most 4 recipients; default 30 mails / h; default port 587 (STARTTLS)</td></tr>
+      <tr><td>Access point</td><td><code>SMS-GW-XXXXXX</code>, 10.217.88.1/24; setup open, recovery WPA2 5 min (at most 30 min)</td></tr>
+      <tr><td>Serial console</td><td>115,200 Bd</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</section>
+
+<footer class="doc-foot">
+  <span data-lang="cs" lang="cs">SMS brána Gateway Pro, firmware 1.0.0. Copyright Pajenicko s.r.o. Referenční popis API: <code>docs/openapi.yaml</code>.</span>
+  <span data-lang="en" lang="en">SMS Gateway Pro, firmware 1.0.0. Copyright Pajenicko s.r.o. API reference: <code>docs/openapi.yaml</code>.</span>
+</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  var KEY = "sgw-doc-lang";
+  var root = document.documentElement;
+  var titles = { cs: "SMS brána Gateway Pro - dokumentace", en: "SMS Gateway Pro - documentation" };
+  var buttons = document.querySelectorAll("[data-set-lang]");
+  function apply(lang) {
+    if (lang !== "en") { lang = "cs"; }
+    root.setAttribute("lang", lang);
+    document.title = titles[lang];
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-set-lang") === lang ? "true" : "false");
+    }
+  }
+  function choose(lang) {
+    apply(lang);
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () { choose(this.getAttribute("data-set-lang")); });
+  }
+  apply(root.getAttribute("lang"));
+})();
+</script>
+</body>
+</html>
