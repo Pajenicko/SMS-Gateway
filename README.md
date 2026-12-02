@@ -40,7 +40,7 @@ boot).
 
 | Document | For |
 |---|---|
-| [`docs/html/index.html`](docs/html/index.html) | the user guide (Czech + English, one offline file): installation, the admin interface, API, notifications, updates, troubleshooting |
+| [User guide online](https://pajenicko.github.io/SMS-Gateway/html/) ([`docs/html/index.html`](docs/html/index.html)) | the user guide (Czech + English, one offline file): installation, the admin interface, API, notifications, updates, troubleshooting |
 | [`docs/api.md`](docs/api.md) | the REST API and webhook integration guide |
 | [`docs/openapi.yaml`](docs/openapi.yaml) | the API reference (OpenAPI 3.1) |
 | [`docs/design.md`](docs/design.md) | the design reference for contributors (Czech) |
